@@ -1,0 +1,2 @@
+description = "建築設計 Agent：開新案或接續既有案，報告各階段狀態"
+prompt = """使用 arch-orchestrator 技能。專案資料夾：{{args}}（沒給就詢問）。讀 project.json，報告各階段狀態、版本、未關閉變更與最後一筆交接，執行 check_project.py 並輸出進度看板。"""

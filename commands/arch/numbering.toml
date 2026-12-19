@@ -1,0 +1,2 @@
+description = "建築設計 Agent：圖號規則檢核"
+prompt = """使用 arch-numbering 技能檢核專案 {{args}} 的圖面編號，執行 check_numbering.py，列出重號、缺號、格式錯誤，詢問修正方式。"""

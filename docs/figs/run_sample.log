@@ -1,0 +1,118 @@
+
+==== 0 建立專案 ====
+已建立專案：examples/sample-house
+已寫出 examples/sample-house/00_cad/A1-01_A.dxf
+已寫出 examples/sample-house/00_cad/A1-01_B.dxf
+
+==== 1 圖面資訊擷取（A 版一層平面圖） ====
+A1-01：DXF AC1009，單位 mm，基準點 (0.0, 0.0)，圖元 66、圖層 11
+擷取：軸線編號 6、空間名稱 5、尺寸 4、標註 1
+
+==== 2 構件分類 ====
+A1-01：產生 10 列構件
+[建議] 牆長以雙線牆 ÷ 2 估算中心線長，請抽量一段核對。
+統計：10 列構件 → 6 組（examples/sample-house/02_classify/element_summary.csv）
+  牆體｜建築｜59.6 m
+  門窗｜建築｜7 樘
+  柱梁｜結構｜52.8 m
+  柱梁｜結構｜9 支
+  樓板｜結構｜96 m²
+  樓梯｜建築｜1 座
+統計：10 列構件 → 6 組（examples/sample-house/02_classify/element_summary.csv）
+  牆體｜建築｜59.6 m
+  門窗｜建築｜7 樘
+  柱梁｜結構｜52.8 m
+  柱梁｜結構｜9 支
+  樓板｜結構｜96 m²
+  樓梯｜建築｜1 座
+
+==== 3 設計工作拆解 ====
+
+==== 4 審查意見彙整（A 版） ====
+已寫出 examples/sample-house/04_review/markup_A1-01.dxf：2 個標註
+工作拆解：工作 7 項、完成 3、逾期 2；閘門 通過
+審查意見：意見 4 則、結案率 0%；閘門 未過（1 則阻擋級未關閉）
+版本比對：沒有版本差異紀錄；閘門 —（尚無資料）
+
+==== 5 版本差異比對（A → B） ====
+A1-01 A→B：新增 1、刪除 2、修改 3（examples/sample-house/05_compare/change_A1-01_A-B.md）
+-- 一致性檢查（比對結果尚未複核，應出現「重要」）
+[阻擋] review　04_review/comments.csv C-02 的 drawing_id=S1-01 在 drawings 找不到
+[重要] extract　01_extract/drawings.csv 編碼重複：A1-03（第 4、5 列）
+[重要] review　審查意見 C-01 為阻擋級，尚未複核關閉
+[重要] compare　變更 V-A1-01-AB-001 尚未人工複核
+[重要] compare　變更 V-A1-01-AB-001 的新版次 B 比圖面清單的 A 還新
+[重要] compare　變更 V-A1-01-AB-002 尚未人工複核
+[重要] compare　變更 V-A1-01-AB-002 的新版次 B 比圖面清單的 A 還新
+[重要] compare　變更 V-A1-01-AB-003 尚未人工複核
+[重要] compare　變更 V-A1-01-AB-003 的新版次 B 比圖面清單的 A 還新
+[重要] compare　變更 V-A1-01-AB-004 尚未人工複核
+[重要] compare　變更 V-A1-01-AB-004 的新版次 B 比圖面清單的 A 還新
+[重要] compare　變更 V-A1-01-AB-005 尚未人工複核
+[重要] compare　變更 V-A1-01-AB-005 的新版次 B 比圖面清單的 A 還新
+[重要] compare　變更 V-A1-01-AB-006 尚未人工複核
+[重要] compare　變更 V-A1-01-AB-006 的新版次 B 比圖面清單的 A 還新
+[建議] tasks　03_tasks/tasks.csv T-02 的 drawing_id=S1-01 在 drawings 找不到
+結果：阻擋 1、重要 14、建議 1
+-- 人工複核比對結果、意見關閉、圖面升 B 版
+A1-01：DXF AC1009，單位 mm，基準點 (0.0, 0.0)，圖元 65、圖層 11
+擷取：軸線編號 6、空間名稱 5、尺寸 4、標註 1
+A1-01：產生 11 列構件
+[建議] 牆長以雙線牆 ÷ 2 估算中心線長，請抽量一段核對。
+統計：11 列構件 → 6 組（examples/sample-house/02_classify/element_summary.csv）
+  牆體｜建築｜56.7 m
+  門窗｜建築｜8 樘
+  柱梁｜結構｜52.8 m
+  柱梁｜結構｜9 支
+  樓板｜結構｜96 m²
+  樓梯｜建築｜1 座
+統計：11 列構件 → 6 組（examples/sample-house/02_classify/element_summary.csv）
+  牆體｜建築｜56.7 m
+  門窗｜建築｜8 樘
+  柱梁｜結構｜52.8 m
+  柱梁｜結構｜9 支
+  樓板｜結構｜96 m²
+  樓梯｜建築｜1 座
+
+==== 6 構件資料庫描述 ====
+新增資料卡 11 張（已存在 0 張未動），其中 4 張有待確認欄位
+
+==== 7 圖面編號規則檢核 ====
+-- 第一次檢核（A1-03 重號、A1-05 跳號，應擋下）
+[阻擋] A1-03　重號（第 4、5 列）
+[重要] A1-*　缺號：A1-04
+檢核 5 張圖：阻擋 1、重要 1、建議 0（examples/sample-house/07_numbering/numbering_report.csv）
+-- 修正後重新檢核
+檢核 5 張圖：阻擋 0、重要 0、建議 0（examples/sample-house/07_numbering/numbering_report.csv）
+
+==== 8 設計說明文件 ====
+已產生 examples/sample-house/08_spec/design_spec.md：圖面 5 張、構件 6 組、材質 7 種、待補 5 項
+
+==== 9 設計資料檢索 ====
+「主臥」：8 筆
+  01_extract/annotations.csv｜N-A1-01-009｜A1-01｜—｜—｜主臥室
+  04_review/comments.csv｜C-01｜A1-01｜B｜—｜主臥門與衣櫃衝突，門移至西側
+  04_review/comments.csv｜C-04｜A1-01｜B｜—｜北側主臥採光不足，建議加窗
+  04_review/review_status.md:13｜—｜—｜—｜—｜| 阻擋 | C-01 | A1-01 | 主臥門與衣櫃衝突，門移至西側 | 黃
+  04_review/review_status.md:16｜—｜—｜—｜—｜| 建議 | C-04 | A1-01 | 北側主臥採光不足，建議加窗 | 黃繪
+  08_spec/construction_notes.md:3｜—｜—｜—｜—｜3. 門窗：主出入口 D1 淨寬 1,200 mm 鋼製門；房門 D2 900 
+  08_spec/design_spec.md:64｜—｜—｜—｜—｜3. 門窗：主出入口 D1 淨寬 1,200 mm 鋼製門；房門 D2 900 
+  08_spec/design_spec.md:76｜—｜—｜—｜—｜| CR-01 | 2026-06-10 | 主臥門西移、北側加窗 W3、拆除東
+「混凝土」：4 筆
+  06_catalog/element_cards.csv｜K-A1-01-001｜A1-01｜—｜—｜RC 樓板
+  06_catalog/element_cards.csv｜K-A1-01-003｜A1-01｜—｜—｜RC 柱 C1
+  06_catalog/element_cards.csv｜K-A1-01-004｜A1-01｜—｜—｜RC 大梁 G1
+  06_catalog/element_cards.csv｜K-A1-01-010｜A1-01｜—｜—｜RC 樓梯 ST1
+
+==== 10 簡報與成果彙整 ====
+工作拆解：工作 7 項、完成 3、逾期 2；閘門 通過
+審查意見：意見 4 則、結案率 100%；閘門 通過
+版本比對：變更 6 筆、待複核 0；閘門 通過
+已產生 examples/sample-house/10_present/deck_outline.md：7 頁；待補 2 處
+
+==== 最終一致性檢查 ====
+[建議] catalog　資料卡 K-A1-01-001 待確認：尺寸
+[建議] catalog　資料卡 K-A1-01-002 待確認：尺寸、材質
+[建議] catalog　資料卡 K-A1-01-004 待確認：尺寸
+[建議] catalog　資料卡 K-A1-01-010 待確認：尺寸
+結果：阻擋 0、重要 0、建議 4

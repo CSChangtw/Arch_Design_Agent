@@ -1,0 +1,12 @@
+﻿layer,entities,category,discipline
+A-ANNO-DIMS,8,註記,
+A-ANNO-TTLB,1,註記,
+A-AREA-IDEN,5,註記,
+A-DOOR,4,門窗,建築
+A-GLAZ,4,門窗,建築
+A-STRS,1,樓梯,建築
+A-WALL,8,牆體,建築
+S-BEAM,12,柱梁,結構
+S-COLS,9,柱梁,結構
+S-GRID,12,註記,
+S-SLAB,1,樓板,結構

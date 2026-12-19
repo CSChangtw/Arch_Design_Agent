@@ -1,0 +1,2 @@
+description = "建築設計 Agent：一致性檢查與進度統計"
+prompt = """對專案 {{args}} 執行 scripts/check_project.py 與 scripts/status_report.py，依阻擋、重要、建議整理結果，說明每一項該由哪個技能處理。"""

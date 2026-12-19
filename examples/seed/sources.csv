@@ -1,0 +1,5 @@
+code,title,type,path,revision,date,approved,access
+S-01,建築技術規則建築設計施工編（現行版）,法規,https://law.moj.gov.tw/,現行,2026-01-01,是,公開
+S-02,業主設計任務書,任務書,00_brief/任務書_v2.pdf,v2,2026-04-30,是,專案成員
+S-03,結構計算書,核定文件,00_struct/結構計算書_v1.pdf,v1,2026-06-01,否,專案成員
+S-04,一層平面圖 B 版,圖面,00_cad/A1-01_B.dxf,B,2026-06-09,是,專案成員

@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>建築設計 Agent 規劃設計｜AI土建工程應用•技術報告</title>
+<meta name="description" content="建築設計 Agent 的需求、架構、資料模型、計算方法、設計軟體接入與驗證結果。">
+<meta name="theme-color" content="#f7f3ea" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#16130f" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="{{img:mark}}">
+<style>
+:root{
+  --bg:#f7f3ea; --paper:#fffdf8; --ink:#1f1b16; --ink2:#4a4137; --muted:#7f7263; --line:#ddd3c2; --line2:#ebe4d6;
+  --term:#1f47b0;   /* 專業名詞：寶藍 */
+  --key:#cc3a0c;    /* 重點、注意：橙紅 */
+  --link:#7b2cbf;   /* 連結：紫 */
+  --code:#7a4520; --codebg:#f5ede0; /* 程式碼：棕 */
+  --accent:#3b3127; --hl:#fff1c2; --brand:#2f6b3c; --brand2:#24552f; --gold:#b08a3e;
+  --sans:"Noto Sans TC","PingFang TC","Microsoft JhengHei","Heiti TC",system-ui,sans-serif;
+  --serif:"Noto Serif TC","Songti TC","PMingLiU",serif;
+  --mono:"SFMono-Regular",Menlo,Consolas,"Noto Sans Mono CJK TC",monospace;
+  --hdr:56px; --toc:248px; --measure:46rem;
+}
+[data-theme=dark]{
+  --bg:#16130f; --paper:#1f1b16; --ink:#ece4d6; --ink2:#cbbfac; --muted:#9a8c79; --line:#3d352b; --line2:#2c261f;
+  --term:#8fa9ff; --key:#ff8a5b; --link:#c8a2ff; --code:#e2a874; --codebg:#2a231b; --accent:#e8dcc6; --hl:#4a3d1c; --brand:#7cc08c; --brand2:#9fd3ab; --gold:#d6b46a;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:calc(var(--hdr) + 12px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.8 var(--sans);letter-spacing:.01em}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+
+/* 語意色 */
+b.t,.t{color:var(--term);font-weight:700}
+b.k,strong.k,.k{color:var(--key);font-weight:700}
+a{color:var(--link);text-decoration-thickness:1px;text-underline-offset:3px}
+a:hover{text-decoration-thickness:2px}
+main a{overflow-wrap:anywhere}
+code,kbd{font-family:var(--mono);font-size:.9em;color:var(--code);background:var(--codebg);padding:.08em .35em;border-radius:3px;word-break:break-word}
+pre{font-family:var(--mono);font-size:13.5px;line-height:1.65;color:var(--code);background:var(--codebg);border:1px solid var(--line);border-left:3px solid var(--code);border-radius:4px;padding:12px 14px;margin:10px 0 16px;overflow-x:auto;-webkit-overflow-scrolling:touch}
+pre .c{color:var(--muted)}
+pre code{background:none;padding:0;font-size:inherit}
+
+/* 頁首 */
+.hdr{position:sticky;top:0;z-index:40;height:var(--hdr);display:flex;align-items:center;gap:10px;
+  padding:0 max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left));
+  background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:saturate(1.2) blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.hdr .series{display:flex;align-items:center;gap:9px;font-size:14px;font-weight:700;color:var(--accent);white-space:nowrap;letter-spacing:.04em;text-decoration:none}
+.mk{width:30px;height:30px;flex:none;background:url({{img:mark}}) center/contain no-repeat}
+.hdr .series .code{color:var(--muted);font-weight:400;margin-left:2px}
+.hdr .sp{flex:1}
+.ibtn{display:inline-flex;align-items:center;gap:6px;height:36px;min-width:36px;padding:0 10px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink2);font:inherit;font-size:13px;cursor:pointer}
+@media (hover:hover){.ibtn:hover{color:var(--ink);border-color:var(--muted)}}
+.ibtn svg{width:17px;height:17px}
+.sbox{position:relative;width:min(320px,34vw)}
+.sbox input{width:100%;height:36px;padding:0 10px 0 32px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);font:inherit;font-size:14px}
+.sbox input:focus{outline:2px solid var(--term);outline-offset:-1px}
+.sbox>svg{position:absolute;left:9px;top:10px;width:16px;height:16px;color:var(--muted)}
+.results{position:absolute;top:42px;right:0;left:0;max-height:60vh;overflow:auto;background:var(--paper);border:1px solid var(--line);border-radius:6px;box-shadow:0 12px 30px -12px rgba(0,0,0,.3);padding:4px;display:none}
+.results.on{display:block}
+.results a{display:block;padding:7px 10px;border-radius:4px;color:var(--ink);text-decoration:none;font-size:14px;line-height:1.5}
+.results a small{display:block;color:var(--muted);font-size:12px}
+.results a:hover,.results a.cur{background:var(--line2)}
+.results .none{padding:10px;color:var(--muted);font-size:14px}
+#sToggle{display:none}
+
+/* 版面 */
+.layout{display:grid;grid-template-columns:var(--toc) minmax(0,1fr);max-width:1180px;margin:0 auto}
+.side{position:sticky;top:var(--hdr);height:calc(100dvh - var(--hdr));overflow:auto;padding:28px 12px 40px 20px;border-right:1px solid var(--line)}
+.side .lbl{font-size:12px;color:var(--muted);letter-spacing:.12em;margin:0 0 10px 8px}
+.tocl{list-style:none;margin:0;padding:0}
+.tocl a{display:block;padding:5px 10px;border-radius:4px;color:var(--ink2);text-decoration:none;font-size:14px;line-height:1.45}
+@media (hover:hover){.tocl a:hover{background:var(--line2);color:var(--ink)}}
+.tocl a.on{color:var(--term);font-weight:700;background:var(--line2)}
+.tocl .n{color:var(--muted);margin-right:.55em;font-weight:400}
+.tocl a.on .n{color:inherit}
+.tocl .l3 a{padding-left:24px;font-size:13px;color:var(--muted)}
+.tocl .l3 a.on{color:var(--term)}
+main{padding:36px clamp(18px,5vw,56px) 96px;min-width:0}
+main>*{max-width:var(--measure)}
+main>figure,main>.wide,main>.tblw{max-width:min(100%,56rem)}
+
+/* 封面 */
+.cover{border-top:3px solid var(--accent);border-bottom:1px solid var(--line);padding:22px 0 26px;margin-bottom:10px}
+.cover .no{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:13px;color:var(--muted)}
+.cover h1{font-family:var(--serif);font-size:clamp(26px,4.2vw,38px);line-height:1.3;margin:14px 0 6px;letter-spacing:.03em}
+.cover .subt{font-size:clamp(15px,2vw,17px);color:var(--ink2);margin:0 0 18px}
+.meta{display:grid;grid-template-columns:7em 1fr;gap:4px 14px;font-size:14px;margin:0}
+.meta dt{color:var(--muted)} .meta dd{margin:0}
+.abstract{background:var(--paper);border:1px solid var(--line);padding:14px 18px;margin:22px 0 0;font-size:15px}
+.abstract h2{all:unset;display:block;font-weight:700;font-size:14px;letter-spacing:.2em;color:var(--muted);margin-bottom:4px}
+
+
+.vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0;margin:0;padding:0}
+
+/* 章節 */
+h2{font-family:var(--serif);font-size:clamp(21px,2.6vw,25px);line-height:1.4;margin:56px 0 12px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+h3{font-size:17px;margin:30px 0 8px}
+h2 .n,h3 .n{color:var(--muted);font-family:var(--sans);font-weight:700;margin-right:.5em}
+p{margin:0 0 14px}
+ul,ol{padding-left:1.4em;margin:0 0 14px}
+li{margin:3px 0}
+
+.note{border-left:3px solid var(--key);background:var(--paper);padding:10px 14px;margin:14px 0 18px;font-size:15px}
+.note.plain{border-left-color:var(--line)}
+.note>b:first-child{margin-right:.4em}
+
+/* 圖 */
+figure{margin:18px 0 26px}
+figure img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:4px;background:#efe9dc;cursor:zoom-in}
+figure.narrow img{max-width:520px}
+figure.phone img{max-width:620px;border:0;background:none}
+figcaption{font-size:13.5px;color:var(--muted);margin-top:8px}
+figcaption b{color:var(--ink2);margin-right:.5em}
+.lb{position:fixed;inset:0;z-index:90;background:rgba(10,8,6,.86);display:none;align-items:center;justify-content:center;padding:16px;cursor:zoom-out}
+.lb.on{display:flex}
+.lb img{max-width:100%;max-height:100%;object-fit:contain}
+
+/* 表 */
+.tblw{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:10px 0 6px;border:1px solid var(--line);border-radius:4px;background:var(--paper)}
+table{border-collapse:collapse;width:100%;font-size:14px;line-height:1.6}
+th,td{padding:8px 12px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line2)}
+th{background:var(--line2);font-weight:700;color:var(--ink2);white-space:nowrap}
+tr:last-child td{border-bottom:0}
+.tcap{font-size:13.5px;color:var(--muted);margin:16px 0 0}
+.tcap b{color:var(--ink2);margin-right:.5em}
+td.nw{white-space:nowrap}
+
+/* 步驟 */
+ol.steps{counter-reset:s;list-style:none;padding:0}
+ol.steps>li{counter-increment:s;position:relative;padding-left:2.4em;margin:0 0 14px}
+ol.steps>li::before{content:counter(s) ".";position:absolute;left:0;top:0;font-weight:700;color:var(--muted)}
+
+details.faq{border-bottom:1px solid var(--line);padding:2px 0}
+details.faq summary{cursor:pointer;padding:10px 0;font-weight:700;list-style-position:outside}
+details.faq>div{padding:0 0 12px;font-size:15px;color:var(--ink2)}
+
+.lv{display:inline-block;font-size:12.5px;font-weight:700;padding:0 6px;border:1px solid;border-radius:3px;white-space:nowrap}
+.lv.r{color:var(--key)} .lv.y{color:#a26a00} .lv.b{color:var(--term)}
+[data-theme=dark] .lv.y{color:#e2b04f}
+
+.flash{animation:fl 1.6s ease-out}
+@keyframes fl{0%{background:var(--hl)}100%{background:transparent}}
+footer{margin-top:72px;padding-top:14px;border-top:1px solid var(--line);font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px}
+
+/* 浮標目錄（手機、平板） */
+.fab{display:none;position:fixed;z-index:50;right:max(16px,env(safe-area-inset-right));bottom:calc(18px + env(safe-area-inset-bottom));
+  height:48px;padding:0 16px 0 14px;border-radius:24px;border:1px solid var(--line);background:var(--paper);color:var(--ink);
+  box-shadow:0 8px 24px -8px rgba(0,0,0,.35);font:inherit;font-size:14px;font-weight:700;align-items:center;gap:8px;cursor:pointer}
+.fab svg{width:18px;height:18px}
+.fab .cur{max-width:9em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:400;color:var(--muted);font-size:13px}
+.fab .ring{width:22px;height:22px}
+.fab .ring circle{fill:none;stroke-width:3}
+#ring{stroke:var(--brand)}
+.scrim{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .2s}
+.sheet{position:fixed;z-index:70;background:var(--paper);border:1px solid var(--line);box-shadow:0 -10px 30px -10px rgba(0,0,0,.35);
+  display:flex;flex-direction:column;transition:transform .22s ease}
+.sheet header{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--line);font-weight:700}
+.sheet .body{overflow:auto;padding:8px 8px calc(16px + env(safe-area-inset-bottom))}
+.sheet .tocl a{font-size:15px;padding:9px 12px}
+.sheet .tocl .l3 a{font-size:14px;padding:7px 12px 7px 28px}
+.open .scrim{opacity:1;pointer-events:auto}
+
+/* 平板（640–1023）：右側抽屜 */
+@media (max-width:1023px){
+  .layout{grid-template-columns:1fr}
+  .side{display:none}
+  .fab{display:inline-flex}
+  .sheet{top:0;right:0;bottom:0;width:min(360px,86vw);border-radius:0;transform:translateX(105%)}
+  .open .sheet{transform:none}
+  main{padding-top:28px}
+  main>*{max-width:100%}
+}
+/* 手機（<640）：底部面板 */
+@media (max-width:639px){
+  body{font-size:15.5px}
+  :root{--hdr:52px}
+  .hdr .series .code{display:none}
+  .hdr .series{font-size:13.5px}
+  .sbox{display:none;position:fixed;top:var(--hdr);left:0;right:0;width:auto;padding:8px 12px;background:var(--bg);border-bottom:1px solid var(--line)}
+  .sbox.on{display:block}
+  .sbox>svg{left:21px;top:18px}
+  .results{left:12px;right:12px;top:52px}
+  #sToggle{display:inline-flex}
+  .sheet{top:auto;left:0;right:0;bottom:0;width:auto;max-height:78vh;border-radius:14px 14px 0 0;transform:translateY(105%)}
+  .sheet header::before{content:"";position:absolute;left:50%;top:6px;width:36px;height:4px;border-radius:2px;background:var(--line);transform:translateX(-50%)}
+  .sheet header{position:relative;padding-top:16px}
+  .fab .cur{display:none}
+  main{padding:22px 16px 110px}
+  h2{margin-top:44px}
+  .meta{grid-template-columns:5.5em 1fr}
+  pre{font-size:12.5px}
+  /* 技能表：改為卡片 */
+  table.cards thead{display:none}
+  table.cards,table.cards tbody,table.cards tr,table.cards td{display:block;width:100%}
+  table.cards tr{border-bottom:1px solid var(--line);padding:10px 12px}
+  table.cards td{border:0;padding:2px 0;display:grid;grid-template-columns:3.6em 1fr;column-gap:8px}
+  table.cards td::before{content:attr(data-l);color:var(--muted);font-size:13px;padding-top:2px}
+  table.cards td:first-child{display:block;margin-bottom:4px}
+  table.cards td:first-child::before{display:none}
+  table.cards.l6 td{grid-template-columns:6.2em 1fr}
+}
+/* 桌機寬螢幕 */
+@media (min-width:1280px){ :root{--toc:270px} }
+
+@media print{
+  .hdr,.side,.fab,.sheet,.scrim,.impact,.lb{display:none!important}
+  .layout{display:block} body{background:#fff;font-size:11pt}
+  main{padding:0} main>*{max-width:100%}
+  details.faq>div{display:block} h2{break-after:avoid} figure,table{break-inside:avoid}
+  a{color:var(--link)} a[href^=http]::after{content:" (" attr(href) ")";font-size:9pt}
+}
+
+/* 報告專用 */
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin:20px 0 0}
+.btn{display:inline-flex;align-items:center;justify-content:center;height:42px;padding:0 18px;border-radius:6px;font:inherit;font-size:15px;font-weight:700;text-decoration:none;cursor:pointer;border:1px solid var(--brand)}
+.btn.pri{background:var(--brand);color:#fff}
+[data-theme=dark] .btn.pri{color:#10170f}
+.btn.pri:hover{background:var(--brand2)}
+.btn.sec{background:transparent;color:var(--brand)}
+.btn.sec:hover{background:color-mix(in srgb,var(--brand) 10%,transparent)}
+.related{font-size:13.5px;color:var(--muted);margin:12px 0 0}
+@media (max-width:639px){.actions .btn{flex:1}}
+@media print{.actions{display:none}}
+table.cards td>code{justify-self:start}
+.cover{margin-top:4px}
+.cover h1{font-size:clamp(28px,4.6vw,42px)}
+.cover .meta dd{word-break:break-all}
+ol.refs{padding-left:1.6em;font-size:15px}
+ol.refs li{margin:6px 0;word-break:break-word}
+figure.narrow img{max-width:760px}
+@media print{#printBtn{display:none}}
+@media (max-width:400px){#printBtn{display:none}.hdr .series{min-width:0;overflow:hidden;text-overflow:ellipsis}}
+</style>
+<style>
+#installBtn[hidden]{display:none}
+main a{overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<header class="hdr">
+  <a class="series" href="#top" aria-label="回到封面"><span class="mk" aria-hidden="true"></span>AI土建工程應用•技術報告<span class="code">ADA-TR-2026-01</span></a>
+  <div class="sp"></div>
+  <div class="sbox" id="sbox">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+    <input id="q" type="search" placeholder="搜尋本文（/）" autocomplete="off" aria-label="搜尋本文">
+    <div class="results" id="results" role="listbox"></div>
+  </div>
+  <button class="ibtn" id="sToggle" aria-label="搜尋"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button>
+  <button class="ibtn" id="themeBtn" aria-label="切換深淺色"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+  <button class="ibtn" id="printBtn" aria-label="列印"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9V3h12v6M6 18H4v-7h16v7h-2M8 14h8v7H8z"/></svg></button>
+</header>
+
+<div class="layout">
+<aside class="side" aria-label="目錄"><div class="lbl">目錄</div><ul class="tocl" id="tocSide"></ul></aside>
+
+<main id="main">
+
+<section class="cover" id="top">
+  <div class="no"><span>報告編號 ADA-TR-2026-01</span><span>版次 1.0</span><span>2026 年 12 月</span><span>類別 技術報告</span></div>
+  <h1>建築設計 Agent 規劃設計</h1>
+  <p class="subt">把建築師事務所十項圖面與設計文件工作，做成可在 Claude、Codex、Gemini、ChatGPT 安裝的多技能外掛</p>
+  <dl class="meta">
+    <dt>專案</dt><dd>Arch_Design_Agent 0.1.0</dd>
+    <dt>原始碼</dt><dd><a href="https://github.com/CSChangtw/Arch_Design_Agent" target="_blank" rel="noopener">https://github.com/CSChangtw/Arch_Design_Agent</a></dd>
+    <dt>使用說明書</dt><dd><a href="../manual/" target="_blank" rel="noopener">https://cschangtw.github.io/Arch_Design_Agent/docs/manual/</a></dd>
+    <dt>授權</dt><dd>MIT</dd>
+  </dl>
+  <div class="actions">
+    <a class="btn pri" href="#s1">開始閱讀</a>
+    <a class="btn sec" href="../manual/" target="_blank" rel="noopener">使用說明書</a>
+  </div>
+  <p class="related">操作步驟、指令與常見問題請看使用說明書 ADA-OM-2026-01；本報告說明設計理由、資料模型、計算方法與驗證結果。</p>
+</section>
+
+<div class="abstract">
+  <h2>摘要</h2>
+  <p style="margin:0">本報告說明建築設計 Agent 的設計與驗證。外掛由 1 個總控技能與 10 個階段技能組成，涵蓋圖面資訊擷取、構件分類、工作拆解、審查意見彙整、版本比對、構件資料卡、圖號檢核、設計說明、資料檢索與簡報彙整。所有階段共用一個以圖號為主鍵的專案資料夾（9 張 CSV 資料表），數量、差異、圖號與進度由 13 支只用 Python 標準函式庫的腳本計算，每個階段的閘門由 <code>check_project.py</code> 分「阻擋、重要、建議」三級檢查。設計軟體方面，預設以只讀方式接入 AutoCAD（autocad-mcp-pro 1.8.1）與 Archicad（tapir-archicad-mcp 0.7.3），每個技能都保留 DXF／CSV 交換檔路線。以一棟虛構住宅的 A、B 兩版平面圖跑完 10 個階段：比對出新增 1、刪除 2、修改 3 筆差異，圖號檢核由阻擋 1、重要 1 修正為 0，最終檢查阻擋 0、重要 0；42 項邊界測試全數通過。</p>
+  <p style="margin:10px 0 0"><b>關鍵詞</b>　建築設計、AI Agent、技能外掛、DXF、MCP、圖面管理、版本比對、圖號檢核</p>
+</div>
+
+<h2 id="s1"><span class="n">1</span>緒論</h2>
+<h3 id="s1-1"><span class="n">1.1</span>背景</h3>
+<p>建築師事務所從基本設計到施工圖，大量時間花在圖面與文件的整理，而不是設計本身。常見的問題有：</p>
+<ul>
+<li>一套圖動輒數十張，圖號、版次、比例散落在圖框裡，<b class="k">重號、缺號要到送審前才被發現</b>。</li>
+<li>新版圖進來時靠人工疊圖找差異，改了哪扇門、少了哪道牆，經常漏記到變更紀錄。</li>
+<li>審查會的意見寫在會議紀錄、雲形標註與通訊軟體裡，沒有統一的處理人、複核人與結案狀態。</li>
+<li>設計說明書、構件資料、簡報各自重打數字，圖面改了文件沒跟著改。</li>
+</ul>
+<p>通用 AI 助理能讀圖、寫文字，但每次對話從頭開始，數字靠模型推估，前後版本也無法對照。本案把這些工作拆成固定的技能與資料表，讓 AI 依同一套流程與同一份資料工作。</p>
+<h3 id="s1-2"><span class="n">1.2</span>目的</h3>
+<ol>
+<li>把十項圖面與文件工作拆成可單獨呼叫、也可串接的技能，每項有明確的輸入、產出與閘門。</li>
+<li>建立以圖號為主鍵的<b class="t">統一專案模型</b>，讓各階段引用同一份資料。</li>
+<li>數量、差異、圖號規則與進度一律由腳本計算，不由模型估算。</li>
+<li>以只讀為預設，接入台灣建築師事務所常用的 CAD／BIM 軟體，並保留交換檔路線。</li>
+<li>同一套技能可在 Claude Code、Codex、Gemini CLI、ChatGPT、Claude.ai、Gemini 網頁版使用。</li>
+</ol>
+<h3 id="s1-3"><span class="n">1.3</span>範圍</h3>
+<p>本外掛處理圖面資訊、構件數量、審查與變更紀錄、設計文件草稿。下列四項不在範圍內，寫在每份產出文件中：</p>
+<ul>
+<li>建築師簽證與法定責任。</li>
+<li>建照、使照與都審的法規審查。</li>
+<li>結構計算與技師簽證。</li>
+<li>直接改寫原始 DWG：預設只讀，寫入只寫新檔；要改既有檔須使用者同意，且寫入後回讀驗證。</li>
+</ul>
+
+<h2 id="s2"><span class="n">2</span>需求分析</h2>
+<h3 id="s2-1"><span class="n">2.1</span>使用者與情境</h3>
+<p class="tcap"><b>表 1</b>使用者與使用情境</p>
+<div class="tblw"><table class="cards">
+<thead><tr><th>使用者</th><th>情境</th><th>主要使用的技能</th></tr></thead>
+<tbody>
+<tr><td>專案建築師</td><td>新案開工，整理業主與顧問給的一整套圖</td><td>extract、classify、numbering</td></tr>
+<tr><td>設計師、繪圖員</td><td>新版圖進來，要列出改了什麼</td><td>compare、catalog</td></tr>
+<tr><td>專案經理</td><td>審查會後分派意見、追蹤期限</td><td>review、tasks</td></tr>
+<tr><td>主持建築師</td><td>出圖或簡報前確認數字與進度一致</td><td>spec、present、search</td></tr>
+</tbody></table></div>
+<h3 id="s2-2"><span class="n">2.2</span>功能需求</h3>
+<p class="tcap"><b>表 2</b>功能需求與驗收方式</p>
+<div class="tblw"><table class="cards">
+<thead><tr><th>編號</th><th>需求</th><th>驗收方式</th></tr></thead>
+<tbody>
+<tr><td>FR-01</td><td>從 DXF 擷取圖層、尺寸、空間名稱、軸線編號，寫入圖面清單與標註表</td><td>示範圖擷取 66 個圖元、11 個圖層，標註 16 筆</td></tr>
+<tr><td>FR-02</td><td>依圖層將構件分成 6 類、4 專業，數量由腳本計算</td><td>A 版 10 組、B 版 11 組；重跑後構件編碼不變</td></tr>
+<tr><td>FR-03</td><td>工作項目有負責人、期限、優先級、交付成果、驗收條件，並統計逾期</td><td>7 項工作，完成 3、逾期 2</td></tr>
+<tr><td>FR-04</td><td>審查意見有圖號版次、位置、處理人、複核人；阻擋級未結案時擋下</td><td>C-01 未結案時閘門不通過；結案後通過</td></tr>
+<tr><td>FR-05</td><td>比對新舊版 DXF，先確認單位與基準點，差異經人工複核</td><td>新增 1、刪除 2、修改 3；單位不一致時拒絕比對</td></tr>
+<tr><td>FR-06</td><td>產生構件資料卡，缺的欄位標「待確認」</td><td>11 張卡，4 張待確認</td></tr>
+<tr><td>FR-07</td><td>檢核圖號重號、缺號、格式</td><td>首次阻擋 1、重要 1，修正後 0</td></tr>
+<tr><td>FR-08</td><td>設計說明書的圖號、版次、數量取自核定資料，無依據處標「待補」</td><td>說明書 7 節，待補 5 處並列於附錄</td></tr>
+<tr><td>FR-09</td><td>檢索專案資料，核定版優先</td><td>「主臥」8 筆、「混凝土」4 筆，核定來源排前</td></tr>
+<tr><td>FR-10</td><td>依「結論→佐證→技術→進度」產生簡報大綱，每頁標來源與責任人</td><td>7 頁大綱，待補 2 處</td></tr>
+</tbody></table></div>
+<h3 id="s2-3"><span class="n">2.3</span>非功能需求</h3>
+<ul>
+<li><b>可攜</b>：腳本只用 Python 3.9 以上的標準函式庫，不需安裝套件；CSV 以 UTF-8 含 BOM 存檔，Excel 直接開啟。</li>
+<li><b>可追溯</b>：每筆資料有編碼，產出文件標示來源圖號與版次。</li>
+<li><b>安全</b>：設計軟體預設只讀，能執行任意指令的 MCP 工具預設關閉。</li>
+<li><b>可重現</b>：示範案例可用一支指令從頭重建。</li>
+</ul>
+
+<h2 id="s3"><span class="n">3</span>設計原則</h2>
+<ol>
+<li><b>一份資料</b>：所有技能讀寫同一個專案資料夾，圖面清單是唯一主表，其他表以圖號引用。不允許在簡報或說明書裡另打一份數字。</li>
+<li><b>算的交給程式</b>：長度、面積、樘數、差異、圖號缺漏、逾期天數由腳本計算；模型負責判讀、命名、撰寫文字與和使用者溝通。</li>
+<li><b>閘門</b>：每個階段有一組必須成立的條件，由 <code>check_project.py</code> 檢查，阻擋級未清除不往下游走。</li>
+<li><b>預設只讀</b>：原始圖檔不改，標註與比對結果寫成新檔。</li>
+<li><b>可移植</b>：技能本體是 Markdown，腳本是純 Python，可以打包給沒有本機環境的網頁版平台。</li>
+</ol>
+
+<h2 id="s4"><span class="n">4</span>系統架構</h2>
+<p>系統分為四層（圖 1）：使用者介面層是各 AI 平台；技能層是 11 個 <code>SKILL.md</code>；工具層是腳本與 MCP 伺服器；資料層是專案資料夾與 DXF 檔。技能只透過工具層讀寫資料，不直接修改 CSV 的內容格式。</p>
+<figure><img src="{{img:arch}}" alt="系統分層架構：平台、技能、腳本與 MCP、專案資料" loading="lazy"><figcaption><b>圖 1</b>系統分層架構</figcaption></figure>
+
+<h2 id="s5"><span class="n">5</span>技能拆解與工作流程</h2>
+<h3 id="s5-1"><span class="n">5.1</span>技能表</h3>
+<p class="tcap"><b>表 3</b>技能、產出與閘門</p>
+<div class="tblw"><table class="cards">
+<thead><tr><th>#</th><th>技能</th><th>主要產出</th><th>閘門</th></tr></thead>
+<tbody>
+<tr><td>0</td><td><code>arch-orchestrator</code></td><td>階段狀態、交接</td><td>管理順序、閘門與版本</td></tr>
+<tr><td>1</td><td><code>arch-extract</code></td><td>圖面清單、標註表</td><td>每張圖有圖號、圖名、版次、比例；無法辨識標「待確認」</td></tr>
+<tr><td>2</td><td><code>arch-classify</code></td><td>構件表、數量統計</td><td>每個構件有類別與專業；數量由腳本計算</td></tr>
+<tr><td>3</td><td><code>arch-tasks</code></td><td>工作清單</td><td>負責人、期限、優先級、交付成果、驗收條件齊全</td></tr>
+<tr><td>4</td><td><code>arch-review</code></td><td>修正清單</td><td>每則意見有圖號版次、位置、處理人、複核人；阻擋級全部結案</td></tr>
+<tr><td>5</td><td><code>arch-compare</code></td><td>差異表、變更摘要</td><td>單位、座標、基準點一致；每筆差異經人工複核</td></tr>
+<tr><td>6</td><td><code>arch-catalog</code></td><td>構件資料卡</td><td>名稱、類型、尺寸、材質、功能、來源齊全或標「待確認」</td></tr>
+<tr><td>7</td><td><code>arch-numbering</code></td><td>異常清單</td><td>無重號、缺號、格式錯誤；例外經人工確認</td></tr>
+<tr><td>8</td><td><code>arch-spec</code></td><td>設計說明書</td><td>圖號、版次、數量與核定圖面一致；無依據處標「待補」</td></tr>
+<tr><td>9</td><td><code>arch-search</code></td><td>資料來源索引</td><td>引用資料有版次、來源、核定狀態</td></tr>
+<tr><td>10</td><td><code>arch-present</code></td><td>簡報大綱</td><td>依固定順序排列；每頁標來源與責任人</td></tr>
+</tbody></table></div>
+<p>每份 <code>SKILL.md</code> 有相同的七個段落：輸入、流程、實務數值、產出格式、閘門、交接、不做的事。台灣實務數值（圖號編法、常用比例、圖層、構件尺寸、建築技術規則條文）集中在 <code>shared/PRACTICE_TW.md</code>，各技能引用而不重寫。</p>
+<h3 id="s5-2"><span class="n">5.2</span>流程與閘門</h3>
+<p>圖 2 是各階段的上下游關係。圖面資訊擷取是所有階段的起點；版本比對與資料卡依賴構件分類；設計說明依賴資料卡與圖號檢核；簡報彙整位於最下游，需要工作、審查、比對與說明四項都完成。</p>
+<figure><img src="{{img:flow}}" alt="十個階段的上下游關係與閘門" loading="lazy"><figcaption><b>圖 2</b>工作流程與閘門</figcaption></figure>
+
+<h2 id="s6"><span class="n">6</span>統一專案模型</h2>
+<p>專案資料夾包含 <code>project.json</code>（案名、階段狀態、決策紀錄、設計條件）與 9 張 CSV 資料表（圖 3、表 4）。表與表之間只透過編碼引用；<code>check_project.py</code> 逐列檢查引用是否存在，找不到即列為阻擋。</p>
+<figure><img src="{{img:model}}" alt="九張資料表與引用關係，以圖號為主鍵" loading="lazy"><figcaption><b>圖 3</b>資料表與引用關係</figcaption></figure>
+<p class="tcap"><b>表 4</b>資料表</p>
+<div class="tblw"><table class="cards">
+<thead><tr><th>資料表</th><th>編碼</th><th>位置</th><th>引用</th></tr></thead>
+<tbody>
+<tr><td>圖面清單 drawings</td><td>圖號（例 A1-01）</td><td><code>01_extract/drawings.csv</code></td><td>主表</td></tr>
+<tr><td>標註 annotations</td><td>N-</td><td><code>01_extract/annotations.csv</code></td><td>圖號</td></tr>
+<tr><td>構件 elements</td><td>E-</td><td><code>02_classify/elements.csv</code></td><td>圖號</td></tr>
+<tr><td>工作 tasks</td><td>T-</td><td><code>03_tasks/tasks.csv</code></td><td>圖號</td></tr>
+<tr><td>審查意見 comments</td><td>C-</td><td><code>04_review/comments.csv</code></td><td>圖號</td></tr>
+<tr><td>版本差異 changes</td><td>V-</td><td><code>05_compare/changes.csv</code></td><td>圖號、構件</td></tr>
+<tr><td>資料卡 cards</td><td>K-</td><td><code>06_catalog/element_cards.csv</code></td><td>構件、圖號</td></tr>
+<tr><td>編碼規則 rules</td><td>P-</td><td><code>07_numbering/numbering_rules.csv</code></td><td>—</td></tr>
+<tr><td>資料來源 sources</td><td>S-</td><td><code>09_search/sources.csv</code></td><td>—</td></tr>
+</tbody></table></div>
+<p>構件編碼採 <code>E-&lt;圖號&gt;-NNN</code>。分類腳本以（類別、圖層、尺寸、單位）為鍵沿用舊編碼，並保留使用者手動填的名稱與材質；新出現的構件才給下一個序號。這樣 B 版重跑時，原有構件的編碼與資料卡都不會錯位。</p>
+
+<h2 id="s7"><span class="n">7</span>變更管理</h2>
+<h3 id="s7-1"><span class="n">7.1</span>影響範圍</h3>
+<p>上游資料變動時，<code>mark_stale.py</code> 依流程圖把所有下游階段標成「需重做」。例如修改構件分類，會影響版本比對、資料卡、設計說明與簡報四個階段；修改圖面清單則影響其他九個階段。使用說明書第 10 章提供互動查詢。</p>
+<h3 id="s7-2"><span class="n">7.2</span>版本差異比對</h3>
+<p><code>compare_dxf.py</code> 的比對步驟：</p>
+<ol>
+<li>前置檢查：兩版的 <code>$INSUNITS</code> 與基準點須一致，版次不可相同、檔案不可相同；不一致時拒絕比對，除非加 <code>--force</code> 並記錄理由。</li>
+<li>每個圖元算出簽章：圖層、類型、座標四捨五入到容許誤差（預設 1 mm）、文字內容。</li>
+<li>以簽章的多重集合相減，得到只在舊版（刪除）與只在新版（新增）的圖元。</li>
+<li>同一圖層、中心距離在 <code>--near</code>（預設 1500 mm）以內的一刪一增，合併為「修改」。</li>
+<li>依類別、圖層與尺寸對到構件編碼；對不到的留白，不自行指派。</li>
+<li>寫入 <code>changes.csv</code>（複核欄預設「否」）與變更摘要。</li>
+</ol>
+<figure><img src="{{img:compare}}" alt="A、B 兩版平面圖差異示意：門移位、新增窗、刪除隔間、空間改名" loading="lazy"><figcaption><b>圖 4</b>示範案例 A、B 兩版的差異</figcaption></figure>
+<figure><img src="{{img:compare_run}}" alt="compare_dxf.py 執行輸出" loading="lazy"><figcaption><b>圖 5</b>版本比對的執行結果</figcaption></figure>
+
+<h2 id="s8"><span class="n">8</span>計算與檢核</h2>
+<h3 id="s8-1"><span class="n">8.1</span>數量計算</h3>
+<p class="tcap"><b>表 5</b>構件數量的計算方式</p>
+<div class="tblw"><table class="cards">
+<thead><tr><th>類別</th><th>單位</th><th>計算方式</th></tr></thead>
+<tbody>
+<tr><td>牆體</td><td>m</td><td>線段長度總和；雙線牆以 1/2 計，即中心線長度</td></tr>
+<tr><td>門、窗</td><td>樘</td><td>每個圖塊或封閉多段線計 1 樘，尺寸取外框 寬×深</td></tr>
+<tr><td>柱</td><td>支</td><td>每個封閉多段線計 1 支，尺寸取外框</td></tr>
+<tr><td>梁</td><td>m</td><td>線段長度總和</td></tr>
+<tr><td>樓板</td><td>m²</td><td>封閉多段線以鞋帶公式計算面積</td></tr>
+<tr><td>樓梯</td><td>座</td><td>每個樓梯圖塊或外框計 1 座</td></tr>
+</tbody></table></div>
+<p>圖層到類別的對照在 <code>shared/layer_map.csv</code>，以正規表示式由上而下比對，第一個符合的規則生效；涵蓋 AIA 英文圖層與常見中文圖層名稱。<b class="k">單位不是 mm 的圖面會被拒絕</b>，請使用者先確認比例與單位。</p>
+<h3 id="s8-2"><span class="n">8.2</span>圖號檢核</h3>
+<p><code>check_numbering.py</code> 讀取編碼規則表，以完整比對（fullmatch）檢查每個圖號，並找出：重號（阻擋）、格式不符（阻擋）、同一系列序號跳號（重要）、版次與日期格式錯誤（重要）、圖名重複（建議）。規則中標示「例外」的圖號不列入檢查。</p>
+<figure><img src="{{img:numbering}}" alt="圖號檢核結果：A1-03 重號、A1-04 缺號" loading="lazy"><figcaption><b>圖 6</b>圖號檢核的執行結果</figcaption></figure>
+<h3 id="s8-3"><span class="n">8.3</span>檢查分級</h3>
+<p class="tcap"><b>表 6</b>檢查分級</p>
+<div class="tblw"><table class="cards">
+<thead><tr><th>等級</th><th>意義</th><th>例</th></tr></thead>
+<tbody>
+<tr><td>阻擋</td><td>必須先修正，不能交給下游；結束碼 1</td><td>引用不到圖號、圖面缺必填欄位、重號、阻擋級意見未有處理人</td></tr>
+<tr><td>重要</td><td>出圖或簡報前要處理</td><td>差異未複核、阻擋級意見未結案、資料卡與構件不一致</td></tr>
+<tr><td>建議</td><td>可改可不改</td><td>資料卡待確認、資料來源未標核定</td></tr>
+</tbody></table></div>
+<figure><img src="{{img:check1}}" alt="複核前的檢查結果：阻擋 1、重要 14、建議 1" loading="lazy"><figcaption><b>圖 7</b>複核前的檢查結果</figcaption></figure>
+<figure><img src="{{img:check2}}" alt="最終檢查結果：阻擋 0、重要 0、建議 4" loading="lazy"><figcaption><b>圖 8</b>最終檢查結果</figcaption></figure>
+
+<h2 id="s9"><span class="n">9</span>設計軟體接入</h2>
+<h3 id="s9-1"><span class="n">9.1</span>軟體調查</h3>
+<p>2026 年 12 月調查台灣建築師事務所常用軟體的 <b class="t">MCP</b>（Model Context Protocol）伺服器現況（表 7）。AutoCAD 仍是多數事務所的施工圖主力，其次是 Archicad 與 Revit；中望、浩辰、BricsCAD 常被當作 AutoCAD 的相容替代。</p>
+<p class="tcap"><b>表 7</b>常用軟體與接入方式</p>
+<div class="tblw"><table class="cards">
+<thead><tr><th>軟體</th><th>MCP 現況</th><th>本外掛的接法</th></tr></thead>
+<tbody>
+<tr><td>AutoCAD／LT</td><td>社群 autocad-mcp-pro 1.8.1（MIT），COM 引擎接執行中的 AutoCAD，ezdxf 引擎不需 AutoCAD；原廠 MCP 為技術預覽</td><td>預設接入，只讀</td></tr>
+<tr><td>Archicad</td><td>社群 tapir-archicad-mcp 0.7.3（MIT），需 Tapir 增益集</td><td>預設接入，只讀查詢</td></tr>
+<tr><td>Revit</td><td>原廠 Revit Public MCP Server（Revit 2027，技術預覽）</td><td>選用設定範例</td></tr>
+<tr><td>SketchUp</td><td>社群 sketchup-mcp2 0.5.0，含可執行任意 Ruby 的工具</td><td>選用，須關閉 eval_ruby</td></tr>
+<tr><td>Rhino</td><td>社群 rhinomcp 0.5.2</td><td>選用</td></tr>
+<tr><td>中望、浩辰、BricsCAD</td><td>未查到 MCP</td><td>DXF 交換</td></tr>
+</tbody></table></div>
+<h3 id="s9-2"><span class="n">9.2</span>接入設計</h3>
+<figure><img src="{{img:mcp}}" alt="MCP 接入與交換檔兩條路線" loading="lazy"><figcaption><b>圖 9</b>MCP 與交換檔兩條路線</figcaption></figure>
+<ul>
+<li><b>固定版本</b>：<code>.mcp.json</code> 寫明 <code>autocad-mcp-pro==1.8.1</code>、<code>tapir-archicad-mcp==0.7.3</code>，升級前先在示範案例上跑過。</li>
+<li><b>最小權限</b>：AutoCAD 伺服器設 <code>READ_ONLY=true</code>、<code>TOOL_DENYLIST=system_run_command,system_run_lisp</code>、<code>CAD_LAUNCH=never</code>。</li>
+<li><b>MCP 讀到的資料一律轉成專案表格</b>，再跑同一支檢查腳本；MCP 不是第二份資料來源。</li>
+<li><b>交換檔路線</b>：每個技能都能只靠 DXF 與 CSV 完成。DXF 讀寫器（<code>scripts/dxf.py</code>）以標準函式庫實作，支援 ASCII DXF 與 Big5（cp950）編碼的舊圖；DWG 與二進位 DXF 會提示轉檔方式。</li>
+<li><b>寫入</b>：審查雲形標註由 <code>review_markup.py</code> 寫成新的 <code>markup_&lt;圖號&gt;.dxf</code>（圖 10），不碰原圖。</li>
+</ul>
+<figure><img src="{{img:markup}}" alt="審查意見雲形標註寫成新 DXF" loading="lazy"><figcaption><b>圖 10</b>審查意見雲形標註</figcaption></figure>
+
+<h2 id="s10"><span class="n">10</span>跨平台部署</h2>
+<p>同一套 <code>skills/</code>、<code>scripts/</code>、<code>shared/</code> 由 <code>platforms/build_packages.py</code> 打包成各平台需要的格式（圖 11、表 8）。</p>
+<figure><img src="{{img:platforms}}" alt="由同一份原始碼產生各平台安裝包" loading="lazy"><figcaption><b>圖 11</b>跨平台部署</figcaption></figure>
+<p class="tcap"><b>表 8</b>各平台的安裝形式</p>
+<div class="tblw"><table class="cards">
+<thead><tr><th>平台</th><th>形式</th><th>可執行腳本</th><th>可接 MCP</th></tr></thead>
+<tbody>
+<tr><td>Claude Code</td><td>外掛（<code>.claude-plugin</code>）</td><td>可</td><td>可</td></tr>
+<tr><td>Codex CLI</td><td>外掛（<code>.codex-plugin</code>）</td><td>可</td><td>可</td></tr>
+<tr><td>Gemini CLI</td><td>擴充（<code>gemini-extension.json</code>、指令 toml）</td><td>可</td><td>可</td></tr>
+<tr><td>Claude.ai</td><td>技能 zip</td><td>可（程式執行環境）</td><td>否</td></tr>
+<tr><td>ChatGPT</td><td>自訂 GPT：指示＋4 個知識檔</td><td>可（程式碼解譯器）</td><td>否</td></tr>
+<tr><td>Gemini 網頁版</td><td>Gem：指示＋知識檔</td><td>否，改由模型依規則處理</td><td>否</td></tr>
+</tbody></table></div>
+
+<h2 id="s11"><span class="n">11</span>驗證</h2>
+<h3 id="s11-1"><span class="n">11.1</span>示範案例</h3>
+<p>以一棟虛構住宅（業主、地址與資料皆為虛構）為例：一樓平面 12 m × 8 m，產生 A、B 兩版 DXF。B 版變更為：主臥房門西移 1000 mm、北側新增窗 W3（1200 mm）、刪除一段隔間牆、「次臥室」改名為「書房」。兩版 DXF 以 ezdxf 1.4.5 稽核，錯誤 0。整個流程寫在 <code>examples/run_sample.sh</code>，可一支指令重現。</p>
+<h3 id="s11-2"><span class="n">11.2</span>全流程模擬</h3>
+<p class="tcap"><b>表 9</b>全流程模擬結果</p>
+<div class="tblw"><table class="cards">
+<thead><tr><th>階段</th><th>交接給</th><th>產出</th><th>閘門</th></tr></thead>
+<tbody>
+<tr><td>1 圖面資訊擷取</td><td>classify</td><td>66 個圖元、11 個圖層；標註 16 筆</td><td>通過</td></tr>
+<tr><td>2 CAD 構件分類</td><td>catalog</td><td>A 版 10 組：牆 59.6 m、門窗 7 樘、梁 52.8 m、柱 9 支、樓板 96 m²、樓梯 1 座</td><td>通過</td></tr>
+<tr><td>3 設計工作拆解</td><td>present</td><td>工作 7 項，完成 3、逾期 2</td><td>通過</td></tr>
+<tr><td>4 審查意見彙整</td><td>compare</td><td>意見 4 則；C-01 結案後閘門通過</td><td>首次不通過，修正後通過</td></tr>
+<tr><td>5 版本差異比對</td><td>present</td><td>新增 1、刪除 2、修改 3；B 版 11 組，牆 56.7 m、門窗 8 樘</td><td>複核後通過</td></tr>
+<tr><td>6 構件資料庫描述</td><td>spec</td><td>資料卡 11 張，待確認 4 張</td><td>通過（建議級）</td></tr>
+<tr><td>7 圖面編號檢核</td><td>spec</td><td>首次阻擋 1（A1-03 重號）、重要 1（缺 A1-04），修正後 0</td><td>修正後通過</td></tr>
+<tr><td>8 設計說明文件</td><td>present</td><td>圖面 5 張、構件 6 組、材質 7 種，待補 5 處</td><td>通過</td></tr>
+<tr><td>9 設計資料檢索</td><td>present</td><td>資料來源 4 筆（1 筆未核定）；「主臥」8 筆</td><td>通過</td></tr>
+<tr><td>10 簡報與成果彙整</td><td>orchestrator</td><td>簡報大綱 7 頁，待補 2 處</td><td>通過</td></tr>
+</tbody></table></div>
+<p>示範案例各階段都在 2026-06-10 留下交接紀錄（<code>project.json</code> 的 handoffs）。最終 <code>check_project.py</code> 結果為阻擋 0、重要 0、建議 4，4 項建議都是資料卡缺尺寸或材質而標「待確認」，屬於刻意保留、需要人工補的項目，腳本不自行推定。</p>
+<figure><img src="{{img:board}}" alt="示範案例的進度看板" loading="lazy"><figcaption><b>圖 12</b>示範案例的進度看板</figcaption></figure>
+<h3 id="s11-3"><span class="n">11.3</span>測試</h3>
+<p class="tcap"><b>表 10</b>測試項目與結果</p>
+<div class="tblw"><table class="cards">
+<thead><tr><th>項目</th><th>方法</th><th>結果</th></tr></thead>
+<tbody>
+<tr><td>腳本邊界測試</td><td><code>tests/test_scripts.py</code>：空檔、缺欄、非數字、DWG、二進位 DXF、單位不符、同版比對、重號、例外規則等</td><td>42 項全數通過</td></tr>
+<tr><td>示範案例全流程</td><td><code>examples/run_sample.sh</code></td><td>結束碼 0，數字如表 9</td></tr>
+<tr><td>DXF 相容性</td><td>示範圖與標註圖以 ezdxf 1.4.5 稽核</td><td>錯誤 0</td></tr>
+<tr><td>技能格式</td><td><code>lint_skills.py</code></td><td>錯誤 0，提醒 1（arch-spec 刻意提到「待補」字樣）</td></tr>
+<tr><td>外掛格式</td><td><code>claude plugin validate</code></td><td>通過</td></tr>
+<tr><td>網頁版安裝包</td><td>解壓技能 zip 與 GPT 腳本 zip，在空目錄執行初始化、擷取、分類、檢查、比對</td><td>可執行</td></tr>
+<tr><td>文件版面</td><td><code>check_doc.js</code> 檢查 5 種寬度</td><td>說明書、報告皆通過</td></tr>
+</tbody></table></div>
+<h3 id="s11-4"><span class="n">11.4</span>程式清查</h3>
+<ul>
+<li>腳本不連網、不呼叫外部程式；只寫入專案資料夾內的檔案。</li>
+<li>所有錯誤訊息為中文，說明原因與下一步，不輸出 Python 堆疊。</li>
+<li><code>.mcp.json</code> 不含金鑰；能執行任意指令的 MCP 工具列在拒絕清單。</li>
+<li>示範資料全為虛構，不含真實業主、地址或圖面。</li>
+</ul>
+
+<h2 id="s12"><span class="n">12</span>限制與後續工作</h2>
+<ul>
+<li><b class="k">MCP 伺服器尚未在實機 AutoCAD 與 Archicad 上測試</b>。本報告的驗證走 DXF 交換檔路線；MCP 設定依各套件的文件撰寫，使用者首次啟用時應以示範圖確認。</li>
+<li>Codex CLI 與 ChatGPT、Gemini 網頁版只驗證了安裝包內容與腳本可執行，未在平台上實際對話測試。</li>
+<li>構件分類依圖層判斷，圖層命名不規則的圖面需要先補 <code>layer_map.csv</code> 規則。</li>
+<li>版本比對以圖元簽章為準，圖塊整體重新繪製或座標系統平移時會產生大量差異，需先對齊基準點。</li>
+<li>尚未處理 IFC 與 Revit 明細表；後續可加入 IFC 讀取，讓 BIM 模型直接進入構件表。</li>
+</ul>
+
+<h2 id="s13"><span class="n">13</span>結論</h2>
+<ol>
+<li>十項圖面與文件工作拆成 11 個技能與 9 張以圖號串連的資料表，示範案例 10 個階段全部跑通，最終檢查阻擋 0、重要 0。</li>
+<li>數量、差異與圖號檢核由 13 支純標準函式庫腳本計算，42 項邊界測試全數通過，重跑時構件編碼保持穩定。</li>
+<li>版本比對先檢查單位與基準點，並以鄰近合併把一刪一增判為「修改」，示範案例 4 項變更全部被正確列出。</li>
+<li>AutoCAD 與 Archicad 以固定版本、只讀方式接入，並保留 DXF 交換檔路線，沒有 MCP 的平台與軟體照樣可用。</li>
+</ol>
+
+<h2 id="sR"><span class="n">R</span>參考資料</h2>
+<ol class="refs">
+<li>Anthropic。Claude Code plugins。<a href="https://code.claude.com/docs/en/plugins" target="_blank" rel="noopener">https://code.claude.com/docs/en/plugins</a></li>
+<li>Model Context Protocol。Specification。<a href="https://modelcontextprotocol.io/" target="_blank" rel="noopener">https://modelcontextprotocol.io/</a></li>
+<li>U-C4N。autocad-mcp-pro 1.8.1。<a href="https://pypi.org/project/autocad-mcp-pro/" target="_blank" rel="noopener">https://pypi.org/project/autocad-mcp-pro/</a></li>
+<li>SzamosiMate。tapir-archicad-mcp 0.7.3。<a href="https://pypi.org/project/tapir-archicad-mcp/" target="_blank" rel="noopener">https://pypi.org/project/tapir-archicad-mcp/</a></li>
+<li>Autodesk。Revit Public MCP Server。<a href="https://help.autodesk.com/cloudhelp/ENU/ADSKMCP-RevitMcp/files/ADSKMCP_RevitMcp_revit_mcp_server_html.html" target="_blank" rel="noopener">https://help.autodesk.com/cloudhelp/ENU/ADSKMCP-RevitMcp/files/ADSKMCP_RevitMcp_revit_mcp_server_html.html</a></li>
+<li>Autodesk。AutoCAD and Civil 3D MCP server。<a href="https://help.autodesk.com/cloudhelp/ENU/ADSKMCP-AutoCADCivil3DMcp/files/ADSKMCP_AutoCADCivil3DMcp_autodesk_autocad_civil_3d_mcp_html.html" target="_blank" rel="noopener">https://help.autodesk.com/cloudhelp/ENU/ADSKMCP-AutoCADCivil3DMcp/files/ADSKMCP_AutoCADCivil3DMcp_autodesk_autocad_civil_3d_mcp_html.html</a></li>
+<li>Autodesk。DXF Reference。<a href="https://help.autodesk.com/view/OARX/2024/ENU/?guid=GUID-235B22E0-A567-4CF6-92D3-38A2306D73F3" target="_blank" rel="noopener">https://help.autodesk.com/view/OARX/2024/ENU/?guid=GUID-235B22E0-A567-4CF6-92D3-38A2306D73F3</a></li>
+<li>法務部全國法規資料庫。建築技術規則建築設計施工編。<a href="https://law.moj.gov.tw/" target="_blank" rel="noopener">https://law.moj.gov.tw/</a></li>
+</ol>
+
+<footer><span>AI土建工程應用•技術報告　ADA-TR-2026-01</span><span>建築設計 Agent 規劃設計　版次 1.0　<a href="../manual/" target="_blank" rel="noopener">使用說明書</a>　<a href="https://github.com/CSChangtw/Arch_Design_Agent/blob/main/LICENSE" target="_blank" rel="noopener">MIT 授權</a></span></footer>
+</main>
+</div>
+
+<button class="fab" id="fab" aria-haspopup="dialog" aria-controls="sheet">
+  <svg class="ring" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" stroke="var(--line)"/><circle id="ring" cx="12" cy="12" r="9.5" stroke-dasharray="59.7" stroke-dashoffset="59.7" transform="rotate(-90 12 12)"/></svg>
+  目錄<span class="cur" id="fabCur"></span>
+</button>
+<div id="ov"><div class="scrim" id="scrim"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="目錄">
+  <header><span>目錄</span><button class="ibtn" id="closeSheet" aria-label="關閉">關閉</button></header>
+  <div class="body"><ul class="tocl" id="tocSheet"></ul><p style="margin:10px 12px 0"><a href="#top">回到封面</a></p></div>
+</div></div>
+<div class="lb" id="lb" role="dialog" aria-label="放大圖片"><img alt=""></div>
+
+<script>
+const $=s=>document.querySelector(s);
+document.querySelectorAll('table.cards').forEach(t=>{const h=[...t.querySelectorAll('thead th')].map(x=>x.textContent);t.querySelectorAll('tbody tr').forEach(r=>[...r.children].forEach((td,i)=>{if(!td.dataset.l&&h[i])td.dataset.l=h[i];if(td.childNodes.length>1){const w=document.createElement('span');while(td.firstChild)w.appendChild(td.firstChild);td.appendChild(w)}}))});
+// 目錄
+const heads=[...document.querySelectorAll('main h2[id],main h3[id]')];
+const tocHTML=heads.map(h=>`<li class="${h.tagName==='H3'?'l3':''}"><a href="#${h.id}" data-id="${h.id}">${h.innerHTML}</a></li>`).join('');
+$('#tocSide').innerHTML=tocHTML;
+$('#tocSheet').innerHTML=heads.filter(h=>h.tagName==='H2').map(h=>`<li><a href="#${h.id}" data-id="${h.id}">${h.innerHTML}</a></li>`).join('')
+ ;
+let curId='';
+function onScroll(){
+ const y=scrollY+innerHeight*0.25;let cur=heads[0];
+ for(const h of heads){if(h.offsetTop<=y)cur=h;else break}
+ if(cur&&cur.id!==curId){curId=cur.id;
+  document.querySelectorAll('.tocl a').forEach(a=>a.classList.toggle('on',a.dataset.id===curId));
+  const h2=cur.tagName==='H2'?cur:heads.slice(0,heads.indexOf(cur)+1).reverse().find(h=>h.tagName==='H2');
+  document.querySelectorAll('#tocSheet a').forEach(a=>a.classList.toggle('on',h2&&a.dataset.id===h2.id));
+  $('#fabCur').textContent=h2?h2.textContent.replace(/^[\dA-Z附錄\s]+/,''):'';
+  const act=$('#tocSide a.on');if(act&&act.scrollIntoViewIfNeeded)act.scrollIntoViewIfNeeded(false);
+ }
+ const max=document.documentElement.scrollHeight-innerHeight;
+ $('#ring').style.strokeDashoffset=59.7*(1-Math.min(1,scrollY/Math.max(1,max)));
+}
+addEventListener('scroll',onScroll,{passive:true});addEventListener('resize',onScroll);onScroll();
+
+// 浮標面板
+const ov=$('#ov'),fab=$('#fab');
+function openSheet(){ov.classList.add('open');document.body.style.overflow='hidden';setTimeout(()=>{const a=$('#tocSheet a.on')||$('#tocSheet a');a&&a.focus({preventScroll:true});a&&a.scrollIntoView({block:'center'})},50)}
+function closeSheet(){ov.classList.remove('open');document.body.style.overflow='';fab.focus({preventScroll:true})}
+fab.onclick=openSheet;$('#scrim').onclick=closeSheet;$('#closeSheet').onclick=closeSheet;
+$('#sheet').addEventListener('click',e=>{if(e.target.closest('a'))closeSheet()});
+
+// 搜尋
+const q=$('#q'),res=$('#results');
+const idx=[...document.querySelectorAll('main p,main li,main td,main dd,main figcaption,main summary,main .note,main h2,main h3,main details>div')]
+ .filter(e=>!e.closest('.impact')&&!e.classList.contains('vh')).map(e=>{const sec=heads.filter(h=>h.compareDocumentPosition(e)&Node.DOCUMENT_POSITION_FOLLOWING).pop();return {e,t:e.textContent.replace(/\s+/g,' ').trim(),sec}}).filter(x=>x.t);
+let sel_i=-1,hits=[];
+function esc(s){return s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}
+q.addEventListener('input',()=>{
+ const v=q.value.trim().toLowerCase();sel_i=-1;
+ if(!v){res.classList.remove('on');return}
+ const seen=new Set;hits=idx.filter(x=>x.t.toLowerCase().includes(v)).filter(x=>{if(seen.has(x.e))return false;seen.add(x.e);return true}).slice(0,12);
+ res.innerHTML=hits.length?hits.map((h,i)=>{const p=h.t.toLowerCase().indexOf(v),s=Math.max(0,p-18);
+   const snip=esc(h.t.slice(s,p))+'<mark>'+esc(h.t.slice(p,p+v.length))+'</mark>'+esc(h.t.slice(p+v.length,p+v.length+40));
+   return `<a href="#" data-i="${i}"><small>${h.sec?esc(h.sec.textContent):'封面'}</small>${s?'…':''}${snip}</a>`}).join(''):'<div class="none">找不到相符內容</div>';
+ res.classList.add('on');
+});
+function go(i){const h=hits[i];if(!h)return;const d=h.e.closest('details');if(d)d.open=true;
+ h.e.scrollIntoView({block:'center'});h.e.classList.remove('flash');void h.e.offsetWidth;h.e.classList.add('flash');res.classList.remove('on');$('#sbox').classList.remove('on')}
+res.addEventListener('click',e=>{const a=e.target.closest('a');if(a){e.preventDefault();go(+a.dataset.i)}});
+q.addEventListener('keydown',e=>{const as=[...res.querySelectorAll('a')];if(!as.length)return;
+ if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();sel_i=(sel_i+(e.key==='ArrowDown'?1:-1)+as.length)%as.length;as.forEach((a,i)=>a.classList.toggle('cur',i===sel_i))}
+ if(e.key==='Enter'){e.preventDefault();go(sel_i<0?0:sel_i)}});
+document.addEventListener('click',e=>{if(!e.target.closest('#sbox')&&!e.target.closest('#sToggle'))res.classList.remove('on')});
+$('#sToggle').onclick=()=>{const b=$('#sbox');b.classList.toggle('on');if(b.classList.contains('on'))q.focus()};
+document.addEventListener('keydown',e=>{
+ if(e.key==='/'&&document.activeElement!==q){e.preventDefault();if(innerWidth<640)$('#sbox').classList.add('on');q.focus()}
+ if(e.key==='Escape'){if(ov.classList.contains('open'))closeSheet();$('#lb').classList.remove('on');res.classList.remove('on');$('#sbox').classList.remove('on')}});
+
+// 圖片放大
+document.querySelectorAll('figure img').forEach(img=>img.onclick=()=>{const lb=$('#lb');lb.querySelector('img').src=img.src;lb.querySelector('img').alt=img.alt;lb.classList.add('on')});
+$('#lb').onclick=()=>$('#lb').classList.remove('on');
+
+// 深淺色
+const root=document.documentElement;
+root.dataset.theme=localStorage.getItem('ada-tr-2026-01-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
+$('#themeBtn').onclick=()=>{root.dataset.theme=root.dataset.theme==='dark'?'light':'dark';localStorage.setItem('ada-tr-2026-01-theme',root.dataset.theme)};
+
+
+$('#printBtn').onclick=()=>print();
+
+</script>
+</body>
+</html>

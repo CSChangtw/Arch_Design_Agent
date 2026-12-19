@@ -1,0 +1,147 @@
+{
+  "name": "示範三層 RC 住宅新建工程（虛擬案例）",
+  "client": "虛擬業主 王先生",
+  "version": "v2",
+  "stage": "present",
+  "stages": {
+    "extract": "done",
+    "classify": "done",
+    "tasks": "done",
+    "review": "done",
+    "compare": "done",
+    "catalog": "done",
+    "numbering": "done",
+    "spec": "done",
+    "search": "done",
+    "present": "done"
+  },
+  "decisions": [
+    {
+      "date": "2026-06-10",
+      "type": "確認",
+      "content": "工作清單與負責人經林建築師確認",
+      "by": "林建築師"
+    }
+  ],
+  "changes": [
+    {
+      "id": "CR-01",
+      "date": "2026-06-10",
+      "item": "主臥門西移、北側加窗 W3、拆除東側隔間、次臥改書房",
+      "codes": [
+        "E-A1-01-006",
+        "E-A1-01-011"
+      ],
+      "from": "A",
+      "to": "B",
+      "cost_delta": "",
+      "status": "已核定"
+    }
+  ],
+  "handoffs": [
+    {
+      "date": "2026-06-10",
+      "from": "extract",
+      "to": "classify",
+      "files": [
+        "01_extract/drawings.csv",
+        "01_extract/annotations.csv"
+      ],
+      "todo": "構件分類"
+    },
+    {
+      "date": "2026-06-10",
+      "from": "classify",
+      "to": "catalog",
+      "files": [
+        "02_classify/elements.csv",
+        "02_classify/element_summary.csv"
+      ],
+      "todo": "資料卡"
+    },
+    {
+      "date": "2026-06-10",
+      "from": "tasks",
+      "to": "present",
+      "files": [
+        "03_tasks/tasks.csv"
+      ],
+      "todo": "簡報時統計進度"
+    },
+    {
+      "date": "2026-06-10",
+      "from": "review",
+      "to": "compare",
+      "files": [
+        "04_review/comments.csv",
+        "04_review/markup_A1-01.dxf"
+      ],
+      "todo": "B 版比對"
+    },
+    {
+      "date": "2026-06-10",
+      "from": "compare",
+      "to": "present",
+      "files": [
+        "05_compare/changes.csv",
+        "05_compare/change_summary.md"
+      ],
+      "todo": "簡報列變更"
+    },
+    {
+      "date": "2026-06-10",
+      "from": "catalog",
+      "to": "spec",
+      "files": [
+        "06_catalog/element_cards.csv"
+      ],
+      "todo": "說明書材料規格"
+    },
+    {
+      "date": "2026-06-10",
+      "from": "numbering",
+      "to": "spec",
+      "files": [
+        "07_numbering/numbering_report.csv"
+      ],
+      "todo": "圖面目錄"
+    },
+    {
+      "date": "2026-06-10",
+      "from": "spec",
+      "to": "present",
+      "files": [
+        "08_spec/design_spec.md"
+      ],
+      "todo": "簡報技術說明"
+    },
+    {
+      "date": "2026-06-10",
+      "from": "search",
+      "to": "present",
+      "files": [
+        "09_search/sources.csv",
+        "09_search/search_log.md"
+      ],
+      "todo": ""
+    },
+    {
+      "date": "2026-06-10",
+      "from": "present",
+      "to": "orchestrator",
+      "files": [
+        "10_present/deck_outline.md"
+      ],
+      "todo": "業主會議"
+    }
+  ],
+  "profile": {
+    "site": "台中市○○區○○段○○地號（虛擬）",
+    "use": "住宅（H-2 類）",
+    "floors": "地上 3 層",
+    "structure": "鋼筋混凝土造（RC）",
+    "site_area_m2": "160",
+    "gfa_m2": "288",
+    "architect": "示範建築師事務所（虛擬）"
+  }
+}

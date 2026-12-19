@@ -1,0 +1,26 @@
+{
+  "_說明": "選用的 MCP 伺服器。需要時把對應段落複製到 .mcp.json 與 gemini-extension.json 的 mcpServers。版本為 2026-12 查到的最新版，升級前先在示範案測試。",
+  "mcpServers": {
+    "sketchup": {
+      "_需求": "SketchUp 安裝 sketchup-mcp2 的 .rbz 擴充並啟動伺服器；在擴充設定取消「Enable Ruby evaluation」；token 由擴充設定複製，勿提交到 git",
+      "command": "uvx",
+      "args": ["--from", "sketchup-mcp2==0.5.0", "sketchup-mcp2"],
+      "env": {"SKETCHUP_MCP_TOKEN": "<從 SketchUp 擴充設定複製>"}
+    },
+    "rhino": {
+      "_需求": "Rhino 安裝 rhinomcp 外掛並在 Rhino 中啟動連線",
+      "command": "uvx",
+      "args": ["--from", "rhinomcp==0.5.2", "rhinomcp"]
+    },
+    "revit": {
+      "_需求": "Autodesk Revit Public MCP Server（Revit 2027 增益集，技術預覽）。安裝後依 Autodesk 說明頁的 command 與 args 填入；說明頁：https://help.autodesk.com/cloudhelp/ENU/ADSKMCP-RevitMcp/files/ADSKMCP_RevitMcp_revit_mcp_server_html.html",
+      "command": "<依 Autodesk 說明>",
+      "args": []
+    },
+    "archicad-script": {
+      "_需求": "另一個 Archicad 伺服器，含 execute_script（可執行 Python），只在需要批次查詢時使用",
+      "command": "uvx",
+      "args": ["--from", "archicad-mcp==0.2.3", "archicad-mcp"]
+    }
+  }
+}

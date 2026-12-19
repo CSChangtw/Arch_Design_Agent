@@ -1,0 +1,19 @@
+{
+  "mcpServers": {
+    "autocad": {
+      "command": "uvx",
+      "args": ["--from", "autocad-mcp-pro==1.8.1", "autocad-mcp"],
+      "env": {
+        "AUTOCAD_MCP_BACKEND": "auto",
+        "READ_ONLY": "true",
+        "TOOL_DENYLIST": "system_run_command,system_run_lisp",
+        "DISCOVERY_MODE": "search",
+        "CAD_LAUNCH": "never"
+      }
+    },
+    "archicad": {
+      "command": "uvx",
+      "args": ["--from", "tapir-archicad-mcp==0.7.3", "archicad-server"]
+    }
+  }
+}

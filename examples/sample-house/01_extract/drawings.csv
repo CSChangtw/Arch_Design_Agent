@@ -1,0 +1,6 @@
+﻿code,title,discipline,revision,scale,layer,date,file,status
+A1-01,一層平面圖,建築,B,1/100,A-PLAN,2026-06-09,A1-01_B.dxf,核定
+A1-02,立面圖,建築,A,1/100,A-ELEV,2026-05-20,A1-02_A.dwg,核定
+A1-03,剖面圖,建築,A,1/100,A-SECT,2026-05-20,A1-03_A.dwg,核定
+A1-04,樓梯詳圖,建築,A,1/30,A-DETL,2026-05-20,A1-04_A.dwg,核定
+S1-01,一層結構平面圖,結構,A,1/100,S-PLAN,2026-05-20,S1-01_A.dwg,核定

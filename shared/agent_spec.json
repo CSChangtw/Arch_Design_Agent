@@ -1,0 +1,307 @@
+{
+  "name": "arch-design-agent",
+  "title": "建築設計 Agent",
+  "prefix": "arch",
+  "domain": "建築設計圖說作業（CAD 圖面資訊、構件、審查、版本、編號、說明書與簡報）",
+  "description": "建築設計 Agent：十個技能各管一段，從圖面資訊擷取、構件分類、工作拆解、審查意見、版本比對、構件資料庫、圖號檢核，到設計說明書、資料檢索與簡報彙整。",
+  "owner": "CSChangtw",
+  "repo": "Arch_Design_Agent",
+  "version": "0.1.0",
+  "doc_code": "ADA",
+  "out_of_scope": [
+    "建築師簽證與法定責任",
+    "建照、使照與都審法規審查",
+    "結構計算與技師簽證",
+    "直接改寫原始 DWG（預設只讀，寫入須經使用者同意並回讀驗證）"
+  ],
+  "stages": [
+    {
+      "id": "extract",
+      "label": "圖面資訊擷取",
+      "dir": "01_extract",
+      "gate": "圖面清單每張圖都有圖號、圖名、版次、比例；尺寸、標註、空間名稱都對應到圖號，無法辨識者標「待確認」",
+      "triggers": "上傳 DWG、DXF 或 PDF 圖紙，擷取尺寸、標註、空間名稱、圖面清單",
+      "inputs": [
+        "使用者提供的圖紙（DWG／DXF／PDF）"
+      ],
+      "outputs": [
+        "01_extract/drawings.csv",
+        "01_extract/annotations.csv"
+      ],
+      "deps": []
+    },
+    {
+      "id": "classify",
+      "label": "CAD 構件分類",
+      "dir": "02_classify",
+      "gate": "每個構件有類別（牆體、門窗、柱梁、樓板、樓梯、其他）與專業（結構、建築、機電、裝修）；數量統計由腳本產生",
+      "triggers": "構件分類、數量統計、圖層整理、BIM 資料建置、產生構件清單",
+      "inputs": [
+        "01_extract/drawings.csv",
+        "01_extract/annotations.csv"
+      ],
+      "outputs": [
+        "02_classify/elements.csv",
+        "02_classify/element_summary.csv"
+      ],
+      "deps": [
+        "extract"
+      ]
+    },
+    {
+      "id": "tasks",
+      "label": "設計工作拆解",
+      "dir": "03_tasks",
+      "gate": "每個工作項目都有負責人、完成期限、優先級、交付成果、驗收條件",
+      "triggers": "拆解設計任務、排工作項目、分派負責人、設定期限與優先級、設計進度管理",
+      "inputs": [
+        "設計需求或任務書",
+        "01_extract/drawings.csv"
+      ],
+      "outputs": [
+        "03_tasks/tasks.csv"
+      ],
+      "deps": [
+        "extract"
+      ]
+    },
+    {
+      "id": "review",
+      "label": "審查意見與圖面註記彙整",
+      "dir": "04_review",
+      "gate": "每則意見都有圖號／版次、位置、問題類型、處理人、複核人；阻擋級意見全部複核關閉",
+      "triggers": "彙整審查意見、圖面註記、修正清單、缺失改善與複核、跨專業協調",
+      "inputs": [
+        "審查意見原文",
+        "01_extract/drawings.csv"
+      ],
+      "outputs": [
+        "04_review/comments.csv"
+      ],
+      "deps": [
+        "extract"
+      ]
+    },
+    {
+      "id": "compare",
+      "label": "圖面版本差異比對",
+      "dir": "05_compare",
+      "gate": "比對前已確認單位、座標系統、基準點一致；每筆差異已人工複核並寫入變更摘要",
+      "triggers": "比對新舊版圖面、找差異、設計變更審查、變更追蹤、產生變更摘要",
+      "inputs": [
+        "新舊兩版圖面（DXF 或圖面清單）",
+        "02_classify/elements.csv"
+      ],
+      "outputs": [
+        "05_compare/changes.csv",
+        "05_compare/change_summary.md"
+      ],
+      "deps": [
+        "classify"
+      ]
+    },
+    {
+      "id": "catalog",
+      "label": "構件資料庫描述生成",
+      "dir": "06_catalog",
+      "gate": "每張構件資料卡都有名稱、類型、尺寸、材質、功能、圖號來源；缺漏欄位標「待確認」，不自行推定",
+      "triggers": "構件資料卡、構件資料庫、族群整理、規格與施工要點描述、材料選用",
+      "inputs": [
+        "02_classify/elements.csv"
+      ],
+      "outputs": [
+        "06_catalog/element_cards.csv"
+      ],
+      "deps": [
+        "classify"
+      ]
+    },
+    {
+      "id": "numbering",
+      "label": "圖面編號規則檢核",
+      "dir": "07_numbering",
+      "gate": "依編碼範本檢核後無重號、缺號、格式錯誤；例外項目經人工確認",
+      "triggers": "檢查圖號、圖名、版次、圖層、命名規則、出圖前檢核、圖說歸檔",
+      "inputs": [
+        "01_extract/drawings.csv",
+        "07_numbering/numbering_rules.csv"
+      ],
+      "outputs": [
+        "07_numbering/numbering_report.csv"
+      ],
+      "deps": [
+        "extract"
+      ]
+    },
+    {
+      "id": "spec",
+      "label": "設計說明文件編製",
+      "dir": "08_spec",
+      "gate": "圖號、版次、數量與核定圖面一致；缺少依據的內容標「待補」，不得臆測",
+      "triggers": "編寫設計說明書、工程概要、材料規格、構件表、圖面目錄、施工注意事項、送審文件",
+      "inputs": [
+        "01_extract/drawings.csv",
+        "02_classify/elements.csv",
+        "06_catalog/element_cards.csv"
+      ],
+      "outputs": [
+        "08_spec/design_spec.md"
+      ],
+      "deps": [
+        "catalog",
+        "numbering"
+      ]
+    },
+    {
+      "id": "search",
+      "label": "設計資料檢索",
+      "dir": "09_search",
+      "gate": "引用的資料都有版次、來源路徑與核定狀態；優先採用核定版",
+      "triggers": "找圖面、查設計資料、查規範與參考案例、專案複盤、知識查詢",
+      "inputs": [
+        "09_search/sources.csv",
+        "全部資料表"
+      ],
+      "outputs": [
+        "09_search/search_log.md"
+      ],
+      "deps": [
+        "extract"
+      ]
+    },
+    {
+      "id": "present",
+      "label": "簡報與成果彙整",
+      "dir": "10_present",
+      "gate": "簡報依「結論 → 佐證圖面 → 技術說明 → 進度與待決事項」排列；每頁標資料來源與責任人",
+      "triggers": "做專案簡報、成果展示、方案亮點、進度報告、決策會議資料",
+      "inputs": [
+        "03_tasks/tasks.csv",
+        "04_review/comments.csv",
+        "05_compare/change_summary.md",
+        "08_spec/design_spec.md"
+      ],
+      "outputs": [
+        "10_present/deck_outline.md"
+      ],
+      "deps": [
+        "tasks",
+        "review",
+        "compare",
+        "spec"
+      ]
+    }
+  ],
+  "tables": {
+    "drawings": {
+      "path": "01_extract/drawings.csv",
+      "header": "code,title,discipline,revision,scale,layer,date,file,status",
+      "stage": "extract"
+    },
+    "annotations": {
+      "path": "01_extract/annotations.csv",
+      "header": "code,drawing_id,type,value,unit,location,confidence",
+      "prefix": "N-",
+      "stage": "extract"
+    },
+    "elements": {
+      "path": "02_classify/elements.csv",
+      "header": "code,drawing_id,category,discipline,name,material,size,qty,unit,layer",
+      "prefix": "E-",
+      "stage": "classify"
+    },
+    "tasks": {
+      "path": "03_tasks/tasks.csv",
+      "header": "code,item,discipline,owner,due,priority,deliverable,acceptance,drawing_id,status",
+      "prefix": "T-",
+      "stage": "tasks"
+    },
+    "comments": {
+      "path": "04_review/comments.csv",
+      "header": "code,text,drawing_id,revision,location,issue_type,level,assignee,reviewer,status",
+      "prefix": "C-",
+      "stage": "review"
+    },
+    "changes": {
+      "path": "05_compare/changes.csv",
+      "header": "code,drawing_id,from_rev,to_rev,change_type,element_id,location,impact,verified",
+      "prefix": "V-",
+      "stage": "compare"
+    },
+    "cards": {
+      "path": "06_catalog/element_cards.csv",
+      "header": "code,element_id,name,type,size,material,function,drawing_id,pending",
+      "prefix": "K-",
+      "stage": "catalog"
+    },
+    "rules": {
+      "path": "07_numbering/numbering_rules.csv",
+      "header": "code,discipline,pattern,example,notes",
+      "prefix": "P-",
+      "stage": "numbering"
+    },
+    "sources": {
+      "path": "09_search/sources.csv",
+      "header": "code,title,type,path,revision,date,approved,access",
+      "prefix": "S-",
+      "stage": "search"
+    }
+  },
+  "refs": [
+    {
+      "table": "annotations",
+      "column": "drawing_id",
+      "to": "drawings",
+      "level": "阻擋"
+    },
+    {
+      "table": "elements",
+      "column": "drawing_id",
+      "to": "drawings",
+      "level": "阻擋"
+    },
+    {
+      "table": "comments",
+      "column": "drawing_id",
+      "to": "drawings",
+      "level": "阻擋"
+    },
+    {
+      "table": "changes",
+      "column": "drawing_id",
+      "to": "drawings",
+      "level": "阻擋"
+    },
+    {
+      "table": "changes",
+      "column": "element_id",
+      "to": "elements",
+      "level": "重要"
+    },
+    {
+      "table": "cards",
+      "column": "element_id",
+      "to": "elements",
+      "level": "阻擋"
+    },
+    {
+      "table": "cards",
+      "column": "drawing_id",
+      "to": "drawings",
+      "level": "重要"
+    },
+    {
+      "table": "tasks",
+      "column": "drawing_id",
+      "to": "drawings",
+      "level": "建議"
+    }
+  ],
+  "positive": [
+    {
+      "table": "elements",
+      "column": "qty",
+      "level": "重要"
+    }
+  ]
+}

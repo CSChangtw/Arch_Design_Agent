@@ -1,0 +1,12 @@
+key,name,material
+樓板|S-SLAB||m²,RC 樓板,鋼筋混凝土 fc'=280 kgf/cm²
+牆體|A-WALL||m,外牆與內隔間（雙線牆）,
+柱梁|S-COLS|600×600|支,RC 柱 C1,鋼筋混凝土 fc'=280 kgf/cm²、SD420W
+柱梁|S-BEAM||m,RC 大梁 G1,鋼筋混凝土 fc'=280 kgf/cm²、SD420W
+門窗|A-DOOR|1200×200|樘,主出入口門 D1,鋼製
+門窗|A-DOOR|900×120|樘,房門 D2,木質
+門窗|A-DOOR|800×120|樘,浴室門 D3,鋁質
+門窗|A-GLAZ|1800×200|樘,窗 W1,鋁框 5 mm 強化玻璃
+門窗|A-GLAZ|1500×200|樘,窗 W2,鋁框 5 mm 強化玻璃
+門窗|A-GLAZ|1200×200|樘,窗 W3,鋁框 5 mm 強化玻璃
+樓梯|A-STRS||座,RC 樓梯 ST1,鋼筋混凝土 fc'=280 kgf/cm²

@@ -1,0 +1,16 @@
+{
+  "name": "cschangtw-agents",
+  "description": "CSChangtw 的 AI Agent 外掛",
+  "owner": {
+    "name": "CSChangtw",
+    "url": "https://github.com/CSChangtw"
+  },
+  "plugins": [
+    {
+      "name": "arch-design-agent",
+      "source": "./",
+      "description": "建築設計 Agent：十個技能各管一段，從圖面資訊擷取、構件分類、工作拆解、審查意見、版本比對、構件資料庫、圖號檢核，到設計說明書、資料檢索與簡報彙整。",
+      "version": "0.1.0"
+    }
+  ]
+}

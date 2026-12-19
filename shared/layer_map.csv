@@ -1,0 +1,16 @@
+﻿pattern,category,discipline,notes
+^(DEFPOINTS|0)$,註記,,系統圖層
+(ANNO|DIMS?$|-DIM|TEXT|TITLE|AXIS|GRID|SYMB|IDEN|AREA|HATCH|PATT|VPORT|圖框|標註|尺寸|文字|軸線|說明|室名|填充),註記,,標註與圖框：不算構件
+^S-?(COL|COLS|COLUMN)|柱,柱梁,結構,
+^S-?(BEAM|BEAMS)|梁|樑,柱梁,結構,
+^S-?(SLAB|SLABS)|樓板,樓板,結構,
+^S-?(WALL|WALLS)|RC牆|結構牆|剪力牆,牆體,結構,
+^S-?(FNDN|FOOT|PILE)|基礎|基樁,其他,結構,
+ELEV|電梯|昇降,其他,機電,
+^A-?(DOOR|DOORS)|門,門窗,建築,
+^A-?(GLAZ|WIND|WINDOW|WDWS|CURT)|窗|帷幕,門窗,建築,
+^A-?(STRS|STAIR|FLOR-STRS)|樓梯|梯,樓梯,建築,
+^A-?(WALL|WALLS|PART)|牆|隔間,牆體,建築,
+^A-?(FLOR|ROOF|CLNG)|地坪|屋頂|天花,其他,建築,
+^(E|M|P|F|FP|FA|T)-|電|燈|插座|空調|給水|排水|消防|弱電|管,其他,機電,
+^(I|ID|A-FURN)-?|傢俱|家具|櫃|裝修,其他,裝修,

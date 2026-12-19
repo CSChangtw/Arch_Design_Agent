@@ -1,0 +1,25 @@
+{
+  "name": "arch-design-agent",
+  "version": "0.1.0",
+  "description": "建築設計 Agent：十個技能各管一段，從圖面資訊擷取、構件分類、工作拆解、審查意見、版本比對、構件資料庫、圖號檢核，到設計說明書、資料檢索與簡報彙整。",
+  "author": {
+    "name": "CSChangtw",
+    "url": "https://github.com/CSChangtw"
+  },
+  "homepage": "https://cschangtw.github.io/Arch_Design_Agent/",
+  "repository": "https://github.com/CSChangtw/Arch_Design_Agent",
+  "license": "MIT",
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "建築設計 Agent",
+    "shortDescription": "CAD 圖面擷取、構件分類、審查、版本比對、說明書與簡報",
+    "developerName": "CSChangtw",
+    "category": "Productivity",
+    "capabilities": [
+      "Read",
+      "Write"
+    ],
+    "websiteURL": "https://cschangtw.github.io/Arch_Design_Agent/"
+  },
+  "mcpServers": "./.mcp.json"
+}

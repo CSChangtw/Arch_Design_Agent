@@ -1,0 +1,31 @@
+{
+  "name": "arch-design-agent",
+  "version": "0.1.0",
+  "description": "建築設計 Agent：十個技能各管一段，從圖面資訊擷取、構件分類、工作拆解、審查意見、版本比對、構件資料庫、圖號檢核，到設計說明書、資料檢索與簡報彙整。",
+  "contextFileName": "GEMINI.md",
+  "mcpServers": {
+    "autocad": {
+      "command": "uvx",
+      "args": [
+        "--from",
+        "autocad-mcp-pro==1.8.1",
+        "autocad-mcp"
+      ],
+      "env": {
+        "AUTOCAD_MCP_BACKEND": "auto",
+        "READ_ONLY": "true",
+        "TOOL_DENYLIST": "system_run_command,system_run_lisp",
+        "DISCOVERY_MODE": "search",
+        "CAD_LAUNCH": "never"
+      }
+    },
+    "archicad": {
+      "command": "uvx",
+      "args": [
+        "--from",
+        "tapir-archicad-mcp==0.7.3",
+        "archicad-server"
+      ]
+    }
+  }
+}

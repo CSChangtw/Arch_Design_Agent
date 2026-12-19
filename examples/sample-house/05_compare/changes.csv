@@ -1,0 +1,7 @@
+﻿code,drawing_id,from_rev,to_rev,change_type,element_id,location,impact,verified
+V-A1-01-AB-001,A1-01,A,B,新增,,"4600,8000｜A-GLAZ","門窗：POLYLINE 1200×200 @(4600,8000)",是
+V-A1-01-AB-002,A1-01,A,B,刪除,E-A1-01-002,"10450,3940｜A-WALL","牆體：LINE 2900×0 @(10450,3940)",是
+V-A1-01-AB-003,A1-01,A,B,刪除,E-A1-01-002,"10450,4060｜A-WALL","牆體：LINE 2900×0 @(10450,4060)",是
+V-A1-01-AB-004,A1-01,A,B,修改,,"0,-3500｜A-ANNO-TTLB",註記：TEXT「A1-01 一層平面圖 1/100 版次 A」 → TEXT「A1-01 一層平面圖 1/100 版次 B」,是
+V-A1-01-AB-005,A1-01,A,B,修改,,"8000,2000｜A-AREA-IDEN",註記：TEXT「次臥室」 → TEXT「書房」,是
+V-A1-01-AB-006,A1-01,A,B,修改,E-A1-01-006,"3450,4000｜A-DOOR","門窗：POLYLINE 900×120 @(4450,4000) → POLYLINE 900×120 @(3450,4000)",是

@@ -1,0 +1,2 @@
+description = "建築設計 Agent：比對兩版 DXF 圖面"
+prompt = """使用 arch-compare 技能比對兩版圖面：{{args}}（格式：專案 舊版.dxf 新版.dxf 圖號 舊版次 新版次；缺的詢問）。先確認單位與基準點一致，再執行 compare_dxf.py，列出差異並請使用者逐筆複核。"""

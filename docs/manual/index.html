@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>建築設計 Agent 使用說明書｜AI土建工程應用•操作手冊</title>
+<meta name="description" content="建築設計 Agent 使用說明書：十個技能處理 CAD 圖說作業，含安裝、工作流程、腳本、MCP 接入與示範案例。">
+<meta name="theme-color" content="#f7f3ea" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#16130f" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+:root{
+  --bg:#f7f3ea; --paper:#fffdf8; --ink:#1f1b16; --ink2:#4a4137; --muted:#7f7263; --line:#ddd3c2; --line2:#ebe4d6;
+  --term:#1f47b0;   /* 專業名詞：寶藍 */
+  --key:#cc3a0c;    /* 重點、注意：橙紅 */
+  --link:#7b2cbf;   /* 連結：紫 */
+  --code:#7a4520; --codebg:#f5ede0; /* 程式碼：棕 */
+  --accent:#3b3127; --hl:#fff1c2; --brand:#2f6b3c; --brand2:#24552f; --gold:#b08a3e;
+  --sans:"Noto Sans TC","PingFang TC","Microsoft JhengHei","Heiti TC",system-ui,sans-serif;
+  --serif:"Noto Serif TC","Songti TC","PMingLiU",serif;
+  --mono:"SFMono-Regular",Menlo,Consolas,"Noto Sans Mono CJK TC",monospace;
+  --hdr:56px; --toc:248px; --measure:46rem;
+}
+[data-theme=dark]{
+  --bg:#16130f; --paper:#1f1b16; --ink:#ece4d6; --ink2:#cbbfac; --muted:#9a8c79; --line:#3d352b; --line2:#2c261f;
+  --term:#8fa9ff; --key:#ff8a5b; --link:#c8a2ff; --code:#e2a874; --codebg:#2a231b; --accent:#e8dcc6; --hl:#4a3d1c; --brand:#7cc08c; --brand2:#9fd3ab; --gold:#d6b46a;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:calc(var(--hdr) + 12px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.8 var(--sans);letter-spacing:.01em}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+
+/* 語意色 */
+b.t,.t{color:var(--term);font-weight:700}
+b.k,strong.k,.k{color:var(--key);font-weight:700}
+a{color:var(--link);text-decoration-thickness:1px;text-underline-offset:3px}
+a:hover{text-decoration-thickness:2px}
+main a{overflow-wrap:anywhere}
+code,kbd{font-family:var(--mono);font-size:.9em;color:var(--code);background:var(--codebg);padding:.08em .35em;border-radius:3px;word-break:break-word}
+pre{font-family:var(--mono);font-size:13.5px;line-height:1.65;color:var(--code);background:var(--codebg);border:1px solid var(--line);border-left:3px solid var(--code);border-radius:4px;padding:12px 14px;margin:10px 0 16px;overflow-x:auto;-webkit-overflow-scrolling:touch}
+pre .c{color:var(--muted)}
+pre code{background:none;padding:0;font-size:inherit}
+
+/* 頁首 */
+.hdr{position:sticky;top:0;z-index:40;height:var(--hdr);display:flex;align-items:center;gap:10px;
+  padding:0 max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left));
+  background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:saturate(1.2) blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.hdr .series{display:flex;align-items:center;gap:9px;font-size:14px;font-weight:700;color:var(--accent);white-space:nowrap;letter-spacing:.04em;text-decoration:none}
+.mk{width:30px;height:30px;flex:none;background:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAYAAADDPmHLAAADQElEQVR4nO2cMXLbMBBFQY6vERdp5IOkjg+gNsdKmwPIdQ5iNynkgyRFhh6FAkgARIAF/nulTAka/ofFkjI4uYJ8+vr6u+TngZ/3l6ep1Gcd+iACt8ERIbLeSPA2yREh6Q0E3wcpIsyxBxJ+P6RkFSUA4fdHbGabpYLgx2BrSQhWAMIfh60so3sAGBOvAMz+8QhleicA4Y+LL9t57wAYi3XG9ADifAjA7NfhNmsqgDizc8x+RZbMqQDiIIA4CCDOxPqvTfMKcL2cztfL6cz4bWguALQFAcRBAHEQQBwEEAcBxEEAcRBAHAQQBwHEQQBxqv0YdL2cko5/fH5j/ApQAcRBAHEQQBwEEAcBxCl+FbDx3y0/So4jgPc8Pj6/FT2PVABxzN4HUIf7AFCFh9ZfIMRod+KsVkAqgDgIIE7znUHr0lir+Wk5tmc5OJe+vIvFbA9gmV9fvt299vnn9wbf5DgIkIAv+PXfehMBASLYCj50bC8i0ATukBJ+iffVhgqQgW929xL4GirABinNXq9SIEACe+t6L+v+LQgQYD17Y8NdH2e9CiCAOAggDgKIgwDiIECA3GYut3lsBQIksCeB9Y7fBwJskHJzp9dfCLkVnEGPMz0EFWCH3Fncw+x3jgoQxRJmzMzvJfgFBEhgS4Tegl9AgAx6DdsHPYA4ZreGtd6YMdr4IagA4iCAOAggjtmrgNabKVuPXwueEGIXnhAC/x+zl4Hq1LoMNNsDjHYdbnUCsASIgwDiIIA4PCGkwdiWnhBCBRAHAcRBAHEQQBwEEAcBxEEAcRBAHAQQBwHEQQBxEEAcBBAHAcRBAHEQQBwEEAcBxEEAcRBAHAQQx+zWsNY7c0YbPwQVQBwEEMfs5tDWmylbj18LKoA4CCAOj4ixS5VHxJjtAVzgBBwg9cS1Hr8Kk3PO1bgX0Po6WH18H+8vTxM9gDgIIA4CiDM793ctaP1FoC5L5h/Bt35UDNRlEWBevwDjc5s1PYA4/whAFRifdcZ3FQAJxsWXrXcJQILxCGVKDyBOUACqwDhsZRkVMvcI+iRmEkctAVSD/ojNLLoHQIJ+SMkqK1SWBJvkTNJDsxoRbHCkOhct6whRh5LL8R9wZjNQjpDfcAAAAABJRU5ErkJggg==) center/contain no-repeat}
+.hdr .series .code{color:var(--muted);font-weight:400;margin-left:2px}
+.hdr .sp{flex:1}
+.ibtn{display:inline-flex;align-items:center;gap:6px;height:36px;min-width:36px;padding:0 10px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink2);font:inherit;font-size:13px;cursor:pointer}
+@media (hover:hover){.ibtn:hover{color:var(--ink);border-color:var(--muted)}}
+.ibtn svg{width:17px;height:17px}
+.sbox{position:relative;width:min(320px,34vw)}
+.sbox input{width:100%;height:36px;padding:0 10px 0 32px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);font:inherit;font-size:14px}
+.sbox input:focus{outline:2px solid var(--term);outline-offset:-1px}
+.sbox>svg{position:absolute;left:9px;top:10px;width:16px;height:16px;color:var(--muted)}
+.results{position:absolute;top:42px;right:0;left:0;max-height:60vh;overflow:auto;background:var(--paper);border:1px solid var(--line);border-radius:6px;box-shadow:0 12px 30px -12px rgba(0,0,0,.3);padding:4px;display:none}
+.results.on{display:block}
+.results a{display:block;padding:7px 10px;border-radius:4px;color:var(--ink);text-decoration:none;font-size:14px;line-height:1.5}
+.results a small{display:block;color:var(--muted);font-size:12px}
+.results a:hover,.results a.cur{background:var(--line2)}
+.results .none{padding:10px;color:var(--muted);font-size:14px}
+#sToggle{display:none}
+
+/* 版面 */
+.layout{display:grid;grid-template-columns:var(--toc) minmax(0,1fr);max-width:1180px;margin:0 auto}
+.side{position:sticky;top:var(--hdr);height:calc(100dvh - var(--hdr));overflow:auto;padding:28px 12px 40px 20px;border-right:1px solid var(--line)}
+.side .lbl{font-size:12px;color:var(--muted);letter-spacing:.12em;margin:0 0 10px 8px}
+.tocl{list-style:none;margin:0;padding:0}
+.tocl a{display:block;padding:5px 10px;border-radius:4px;color:var(--ink2);text-decoration:none;font-size:14px;line-height:1.45}
+@media (hover:hover){.tocl a:hover{background:var(--line2);color:var(--ink)}}
+.tocl a.on{color:var(--term);font-weight:700;background:var(--line2)}
+.tocl .n{color:var(--muted);margin-right:.55em;font-weight:400}
+.tocl a.on .n{color:inherit}
+.tocl .l3 a{padding-left:24px;font-size:13px;color:var(--muted)}
+.tocl .l3 a.on{color:var(--term)}
+main{padding:36px clamp(18px,5vw,56px) 96px;min-width:0}
+main>*{max-width:var(--measure)}
+main>figure,main>.wide,main>.tblw{max-width:min(100%,56rem)}
+
+/* 封面 */
+.cover{border-top:3px solid var(--accent);border-bottom:1px solid var(--line);padding:22px 0 26px;margin-bottom:10px}
+.cover .no{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:13px;color:var(--muted)}
+.cover h1{font-family:var(--serif);font-size:clamp(26px,4.2vw,38px);line-height:1.3;margin:14px 0 6px;letter-spacing:.03em}
+.cover .subt{font-size:clamp(15px,2vw,17px);color:var(--ink2);margin:0 0 18px}
+.meta{display:grid;grid-template-columns:7em 1fr;gap:4px 14px;font-size:14px;margin:0}
+.meta dt{color:var(--muted)} .meta dd{margin:0}
+.abstract{background:var(--paper);border:1px solid var(--line);padding:14px 18px;margin:22px 0 0;font-size:15px}
+.abstract h2{all:unset;display:block;font-weight:700;font-size:14px;letter-spacing:.2em;color:var(--muted);margin-bottom:4px}
+
+
+.vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0;margin:0;padding:0}
+
+/* 章節 */
+h2{font-family:var(--serif);font-size:clamp(21px,2.6vw,25px);line-height:1.4;margin:56px 0 12px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+h3{font-size:17px;margin:30px 0 8px}
+h2 .n,h3 .n{color:var(--muted);font-family:var(--sans);font-weight:700;margin-right:.5em}
+p{margin:0 0 14px}
+ul,ol{padding-left:1.4em;margin:0 0 14px}
+li{margin:3px 0}
+
+.note{border-left:3px solid var(--key);background:var(--paper);padding:10px 14px;margin:14px 0 18px;font-size:15px}
+.note.plain{border-left-color:var(--line)}
+.note>b:first-child{margin-right:.4em}
+
+/* 圖 */
+figure{margin:18px 0 26px}
+figure img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:4px;background:#efe9dc;cursor:zoom-in}
+figure.narrow img{max-width:520px}
+figure.phone img{max-width:620px;border:0;background:none}
+figcaption{font-size:13.5px;color:var(--muted);margin-top:8px}
+figcaption b{color:var(--ink2);margin-right:.5em}
+.lb{position:fixed;inset:0;z-index:90;background:rgba(10,8,6,.86);display:none;align-items:center;justify-content:center;padding:16px;cursor:zoom-out}
+.lb.on{display:flex}
+.lb img{max-width:100%;max-height:100%;object-fit:contain}
+
+/* 表 */
+.tblw{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:10px 0 6px;border:1px solid var(--line);border-radius:4px;background:var(--paper)}
+table{border-collapse:collapse;width:100%;font-size:14px;line-height:1.6}
+th,td{padding:8px 12px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line2)}
+th{background:var(--line2);font-weight:700;color:var(--ink2);white-space:nowrap}
+tr:last-child td{border-bottom:0}
+.tcap{font-size:13.5px;color:var(--muted);margin:16px 0 0}
+.tcap b{color:var(--ink2);margin-right:.5em}
+td.nw{white-space:nowrap}
+
+/* 步驟 */
+ol.steps{counter-reset:s;list-style:none;padding:0}
+ol.steps>li{counter-increment:s;position:relative;padding-left:2.4em;margin:0 0 14px}
+ol.steps>li::before{content:counter(s) ".";position:absolute;left:0;top:0;font-weight:700;color:var(--muted)}
+
+details.faq{border-bottom:1px solid var(--line);padding:2px 0}
+details.faq summary{cursor:pointer;padding:10px 0;font-weight:700;list-style-position:outside}
+details.faq>div{padding:0 0 12px;font-size:15px;color:var(--ink2)}
+
+.lv{display:inline-block;font-size:12.5px;font-weight:700;padding:0 6px;border:1px solid;border-radius:3px;white-space:nowrap}
+.lv.r{color:var(--key)} .lv.y{color:#a26a00} .lv.b{color:var(--term)}
+[data-theme=dark] .lv.y{color:#e2b04f}
+
+.flash{animation:fl 1.6s ease-out}
+@keyframes fl{0%{background:var(--hl)}100%{background:transparent}}
+footer{margin-top:72px;padding-top:14px;border-top:1px solid var(--line);font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px}
+
+/* 浮標目錄（手機、平板） */
+.fab{display:none;position:fixed;z-index:50;right:max(16px,env(safe-area-inset-right));bottom:calc(18px + env(safe-area-inset-bottom));
+  height:48px;padding:0 16px 0 14px;border-radius:24px;border:1px solid var(--line);background:var(--paper);color:var(--ink);
+  box-shadow:0 8px 24px -8px rgba(0,0,0,.35);font:inherit;font-size:14px;font-weight:700;align-items:center;gap:8px;cursor:pointer}
+.fab svg{width:18px;height:18px}
+.fab .cur{max-width:9em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:400;color:var(--muted);font-size:13px}
+.fab .ring{width:22px;height:22px}
+.fab .ring circle{fill:none;stroke-width:3}
+#ring{stroke:var(--brand)}
+.scrim{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .2s}
+.sheet{position:fixed;z-index:70;background:var(--paper);border:1px solid var(--line);box-shadow:0 -10px 30px -10px rgba(0,0,0,.35);
+  display:flex;flex-direction:column;transition:transform .22s ease}
+.sheet header{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--line);font-weight:700}
+.sheet .body{overflow:auto;padding:8px 8px calc(16px + env(safe-area-inset-bottom))}
+.sheet .tocl a{font-size:15px;padding:9px 12px}
+.sheet .tocl .l3 a{font-size:14px;padding:7px 12px 7px 28px}
+.open .scrim{opacity:1;pointer-events:auto}
+
+/* 平板（640–1023）：右側抽屜 */
+@media (max-width:1023px){
+  .layout{grid-template-columns:1fr}
+  .side{display:none}
+  .fab{display:inline-flex}
+  .sheet{top:0;right:0;bottom:0;width:min(360px,86vw);border-radius:0;transform:translateX(105%)}
+  .open .sheet{transform:none}
+  main{padding-top:28px}
+  main>*{max-width:100%}
+}
+/* 手機（<640）：底部面板 */
+@media (max-width:639px){
+  body{font-size:15.5px}
+  :root{--hdr:52px}
+  .hdr .series .code{display:none}
+  .hdr .series{font-size:13.5px}
+  .sbox{display:none;position:fixed;top:var(--hdr);left:0;right:0;width:auto;padding:8px 12px;background:var(--bg);border-bottom:1px solid var(--line)}
+  .sbox.on{display:block}
+  .sbox>svg{left:21px;top:18px}
+  .results{left:12px;right:12px;top:52px}
+  #sToggle{display:inline-flex}
+  .sheet{top:auto;left:0;right:0;bottom:0;width:auto;max-height:78vh;border-radius:14px 14px 0 0;transform:translateY(105%)}
+  .sheet header::before{content:"";position:absolute;left:50%;top:6px;width:36px;height:4px;border-radius:2px;background:var(--line);transform:translateX(-50%)}
+  .sheet header{position:relative;padding-top:16px}
+  .fab .cur{display:none}
+  main{padding:22px 16px 110px}
+  h2{margin-top:44px}
+  .meta{grid-template-columns:5.5em 1fr}
+  pre{font-size:12.5px}
+  /* 技能表：改為卡片 */
+  table.cards thead{display:none}
+  table.cards,table.cards tbody,table.cards tr,table.cards td{display:block;width:100%}
+  table.cards tr{border-bottom:1px solid var(--line);padding:10px 12px}
+  table.cards td{border:0;padding:2px 0;display:grid;grid-template-columns:3.6em 1fr;column-gap:8px}
+  table.cards td::before{content:attr(data-l);color:var(--muted);font-size:13px;padding-top:2px}
+  table.cards td:first-child{display:block;margin-bottom:4px}
+  table.cards td:first-child::before{display:none}
+  table.cards.l6 td{grid-template-columns:6.2em 1fr}
+}
+/* 桌機寬螢幕 */
+@media (min-width:1280px){ :root{--toc:270px} }
+
+@media print{
+  .hdr,.side,.fab,.sheet,.scrim,.impact,.lb{display:none!important}
+  .layout{display:block} body{background:#fff;font-size:11pt}
+  main{padding:0} main>*{max-width:100%}
+  details.faq>div{display:block} h2{break-after:avoid} figure,table{break-inside:avoid}
+  a{color:var(--link)} a[href^=http]::after{content:" (" attr(href) ")";font-size:9pt}
+}
+
+/* 報告專用 */
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin:20px 0 0}
+.btn{display:inline-flex;align-items:center;justify-content:center;height:42px;padding:0 18px;border-radius:6px;font:inherit;font-size:15px;font-weight:700;text-decoration:none;cursor:pointer;border:1px solid var(--brand)}
+.btn.pri{background:var(--brand);color:#fff}
+[data-theme=dark] .btn.pri{color:#10170f}
+.btn.pri:hover{background:var(--brand2)}
+.btn.sec{background:transparent;color:var(--brand)}
+.btn.sec:hover{background:color-mix(in srgb,var(--brand) 10%,transparent)}
+.related{font-size:13.5px;color:var(--muted);margin:12px 0 0}
+@media (max-width:639px){.actions .btn{flex:1}}
+@media print{.actions{display:none}}
+table.cards td>code{justify-self:start}
+.cover{margin-top:4px}
+.cover h1{font-size:clamp(28px,4.6vw,42px)}
+.cover .meta dd{word-break:break-all}
+ol.refs{padding-left:1.6em;font-size:15px}
+ol.refs li{margin:6px 0;word-break:break-word}
+figure.narrow img{max-width:760px}
+@media print{#printBtn{display:none}}
+@media (max-width:400px){#printBtn{display:none}.hdr .series{min-width:0;overflow:hidden;text-overflow:ellipsis}}
+
+/* 封面 */
+.homegrid{display:grid;grid-template-columns:150px minmax(0,1fr);gap:26px;align-items:start}
+.biglogo{width:150px;height:150px;border-radius:24px}
+.entries{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:22px 0 8px}
+.entries a{display:block;padding:12px 14px;border:1px solid var(--line);border-radius:8px;background:var(--paper);text-decoration:none;color:var(--ink)}
+.entries a b{display:block;font-size:15px;margin-bottom:3px}
+.entries a span{font-size:13px;color:var(--muted)}
+@media (hover:hover){.entries a:hover{border-color:var(--term)}}
+@media (max-width:639px){.homegrid{grid-template-columns:1fr;gap:12px}.biglogo{width:84px;height:84px;border-radius:16px}.entries{grid-template-columns:1fr 1fr}}
+/* 階段選擇與影響查詢 */
+.stagew,.impact{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.stagew button,.impact button{font:inherit;font-size:14px;padding:6px 12px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink2);cursor:pointer}
+.stagew button.on,.impact button.on{border-color:var(--term);color:var(--term);font-weight:700}
+.impact button.hit{border-color:var(--key);color:var(--key);font-weight:700}
+.stagebox{border:1px solid var(--line);border-left:3px solid var(--term);border-radius:6px;background:var(--paper);padding:12px 14px;margin:0 0 16px;font-size:15px}
+.stagebox dl{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:4px 10px;margin:0}
+.stagebox dt{color:var(--muted)}
+.stagebox dd{margin:0;overflow-wrap:anywhere}
+.impactmsg{font-size:15px}
+</style>
+<style>
+#installBtn[hidden]{display:none}
+main a{overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<header class="hdr">
+  <a class="series" href="#top" aria-label="回到封面"><span class="mk" aria-hidden="true"></span>AI土建工程應用•操作手冊<span class="code">ADA-OM-2026-01</span></a>
+  <div class="sp"></div>
+  <div class="sbox" id="sbox">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+    <input id="q" type="search" placeholder="搜尋本文（/）" autocomplete="off" aria-label="搜尋本文">
+    <div class="results" id="results" role="listbox"></div>
+  </div>
+  <button class="ibtn" id="sToggle" aria-label="搜尋"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button>
+  <button class="ibtn" id="themeBtn" aria-label="切換深淺色"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+  <button class="ibtn" id="installBtn" hidden aria-label="安裝 App"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0-4-4m4 4 4-4M5 21h14"/></svg></button>
+  <button class="ibtn" id="printBtn" aria-label="列印"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9V3h12v6M6 18H4v-7h16v7h-2M8 14h8v7H8z"/></svg></button>
+</header>
+
+<div class="layout">
+<aside class="side" aria-label="目錄"><div class="lbl">目錄</div><ul class="tocl" id="tocSide"></ul></aside>
+
+<main id="main">
+
+<section class="cover home" id="top">
+  <div class="homegrid">
+    <img class="biglogo" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAgAAAAIACAYAAAD0eNT6AAAPLElEQVR4nO3dMVIjRxvHYdjiGhA4wQdxDAfY1MdyugdgYx8EEgf4IHyBS/5mMdJKzPT02/1/nsxlW/TMVPH+pkcS11ds5vbh+a33GgBm9vf3X697r2EWTuSFDHmAmsTBZZysEwx7gLGJguOcmAUDH2BuguD/4k+EoQ+QKT0GIg/e0AdgKTEGog7Y4AfglKQQmP5ADX0APmP2GJj24Ax+ALYwawhMd1AGPwAtzBYC0xyMwQ/AHmYJgeEPwuAHoIfRQ2DYxRv8AFQwagh86b2AzzD8Aahi1Jk0VLWMepIByDDSbsAQCzX4ARjJCCFQ/hGA4Q/AaEaYXaUDYIQTCAAfqT7DSm5RVD9pAHCJio8Eyu0AGP4AzKbibCsVABVPEABsodqMK7ElUe2kAEBLFR4JdN8BMPwBSFNh9nUNgAonAAB66D0DuwVA7wMHgN56zsIuAWD4A8A/es3E3QPA8AeAH/WYjbsGgOEPAB/be0buFgCGPwCctues3CUADH8AOM9eM7N5ABj+AHCZPWZn0wAw/AHgc1rP0GYBYPgDwDotZ2mTADD8AWAbrWZq978FAADsb/MAcPcPANtqMVs3DQDDHwDa2HrGbhYAhj8AtLXlrPUeAAAItEkAuPsHgH1sNXNXB4DhDwD72mL2rgoAwx8A+lg7g70HAAACfToA3P0DQF9rZrEdAAAI9KkAcPcPADV8diZfHACGPwDU8pnZ7BEAAAS6KADc/QNATZfOaDsAABDo7ABw9w8AtV0yq+0AAECgswLA3T8AjOHcmW0HAAAC/TQA3P0DwFjOmd12AAAg0MkAcPcPAGP62Qy3AwAAgQQAAAQ6GgC2/wFgbKdmuR0AAAj0YQC4+weAORyb6XYAACCQAACAQP8JANv/ADCXj2a7HQAACCQAACDQDwFg+x8A5vR+xtsBAIBAAgAAAgkAAAj0bwB4/g8Ac1vOejsAABBIAABAIAEAAIEEAAAE+nJ15Q2AAJDiMPPtAABAIAEAAIEEAAAEEgAAEOim9wLY3+vT/ddT//7u8eXbXmthf65/NtefAzsAABDoi48AAkCW24fnNzsAABBIAABAIAEAAIEEAAAEEgAAEEgAAEAgAQAAgQQAAAQSAAAQSAAAQCABAACBBAAABBIAABBIAABAIAEAAIEEAAAEEgAAEEgAAEAgAQAAgQQAAAQSAAAQSAAAQCABAACBBAAABBIAABBIAABAIAEAAIEEAAAEEgAAEEgAAEAgAQAAgQQAAAQSAAAQSAAAQCABAACBBAAABBIAABBIAABAIAEAAIEEAAAEEgAAEEgAAEAgAQAAgQQAAAQSAAAQSAAAQKDr24fnt96L4LjXp/veS1jl7vGl9xKG5vpnc/1pyQ4AAAQSAAAQSAAAQCABAACBBAAABBIAABBIAABAIAEAAIEEAAAEEgAAEEgAAEAgAQAAgQQAAAQSAAAQSAAAQCABAACBBAAABBIAABBIAABAoOvbh+e33osY3evT/deGL/+t4WvvoeW5SeD6Z3P9j7h7fBn93HRnBwAAAgkAAAh003sBTM82XTbXH4qyAwAAgQQAAAQSAAAQSAAAQCDfA1Dc69N97yUAfMrd40vvJXCCHQAACCQAACCQAACAQAIAAAIJAAAIJAAAIJAAAIBAAgAAAgkAAAgkAAAgkAAAgEA3vRfA3HwX+Dqj/y0I13+d0a8/tdkBAIBAAgAAAgkAAAgkAAAgkAAAgEACAAACXd8+PL/1XgT7en26/7r4x29rX89Hvera4mNkrm9dG31McPn74Oru8WX17wTGYAcAAAIJAAAIJAAAIJAAAIBAAgAAAgkAAAjkrwEC0/rrt9/P/m9/+fOPhiuBegQAMIVLhv25/78oYGYCABjW2qF/yeuLAWYjAIDhtB78p36mEGAWAgAYRo/Bf2wNQoDRCQCgvAqD/z0hwOh8DBAoreLwX6q+PjhGAABljTJcR1knLHkEAJQz4kD1SIDR2AEAShlx+C+Nvn5yCACgjFmG5yzHwdwEAFDCbENztuNhPgIA6G7WYTnrcTEHAQB0NfuQnP34GJcAAIBAAgDoJuXuOOU4GYsAALpIG4ppx0t9vggI2N2ew/CcL+bZaz1//fa7LwqiDAEATOfSIbv8792pk8IjAGBXLQfsL3/+sfoOe4vXOEVgUIUdAGB4LQb24TUNbGZlBwDYTYth2vqZeovXFxVUIACAYe31hjpv3GNGAgDYxdZ3vXsP5a1/nl0AehMAwHB63ZHbCWAmAgAYSu8h3Pvnw1YEANCc7e6POS/0JACAYVS5+66yDlhDAABAIAEADKHaXXe19cClBAAABBIAQFPe6Haa80MvAgAor+p2e9V1wTkEAAAEEgAAEEgAAEAgAQAAgQQAAAQSAAAQSAAAQCABAACBBABQXtVvy6u6LjiHAACa8m15pzk/9CIAACCQAACGUG27vdp64FICAAACCQBgGFXuuqusA9YQAEBz3uj2MeeFngQAMJTed9+9fz5sRQAAw+k1hA1/ZiIAgF1svd299zDe+ufZ/qc3AQAMa68IcOfPjAQAsJsWd72th3OL13f3TwU3vRcAsNZhSG85WN31Mzs7AMCuWt79/vXb76sH9xavcYq7f6qwAwBMZznAzxm47vZJJACA3f3y5x+Rb+Bz908lHgEAXaQNw7TjpT4BAHSTMhRTjpOxCAAACCQAgK5mvzue/fgYlwAAupt1SM56XMxBAAAlzDYsZzse5iMAgDJmGZqzHAdzEwBAKaMPz9HXTw5fBASUcxiilb7E52cMfkZjBwAoa5ShOso6YUkAAKVVH67V1wfHeAQAlFfxkYDBz+gEADCMCiFg8DMLAQAMp0cIGPzMRgAAw1oO5RYxYOgzMwEATOGjYX1JFBj2pBEAwLQMdTjOxwABIJAAAIBAAgAAAgkAAAgkAAAgkAAAgEACAAACCQAACCQAACCQAACAQNe3D89vvRfBca9P972XsMrd40vvJQzN9c/m+tOSHQAACCQAACCQAACAQAIAAAIJAAAIJAAAIJAAAIBAAgAAAgkAAAgkAAAgkAAAgEACAAACCQAACCQAACDQTe8FMLfR/5wp67j+UJcdAAAIJAAAIJAAAIBAAgAAAl3fPjy/9V7E6F6f7r82fPlvDV8boKVmvxvvHl/8blzJDgAABBIAABBIAABAIAEAAIEEAAAEEgAAEEgAAEAg3wNQnD+mAozq7vGl9xI4wQ4AAAQSAAAQSAAAQKCb3gtgbp4BrjP6e0Bc/3VGv/7UZgcAAAIJAAAIJAAAIJAAAIBAAgAAAgkAAAgkAAAgkAAAgEACAAACCQAACCQAACCQAACAQAIAAAIJAAAIdH378PzWexHs6/Xp/uviH7+tfT1/8rWuLf6crOtb10Z/Lnj5++Dq7vFl9e8ExmAHAAACCQAACCQAACCQAACAQAIAAAIJAAAIJAAAIJAAAIBAAgAAAgkAAAgkAAAgkAAAgEACAAACCQAACCQAACCQAACAQAIAAAIJAAAIJAAAIJAAAIBAAgAAAgkAAAgkAAAgkAAAgEACAAACCQAACCQAACCQAACAQAIAAAIJAAAIJAAAIJAAAIBAAgAAAgkAAAgkAAAgkAAAgEACAAACCQAACCQAACCQAACAQAIAAAIJAAAIJAAAIJAAAIBAAgAAAgkAAAgkAAAgkAAAgEACAAACCQAACCQAACCQAACAQAIAAAIJAAAIJAAAIJAAAIBAAgAAAgkAAAgkAAAgkAAAgEACAAACCQAACCQAACCQAACAQAIAAAIJAAAIJAAAIJAAAIBAAgAAAgkAAAgkAAAgkAAAgEACAAACCQAACCQAACCQAACAQAIAAAIJAAAIJAAAIJAAAIBAAgAAAgkAAAgkAAAgkAAAgEACAAACCQAACCQAACCQAACAQAIAAAIJAAAIJAAAIND17cPzW+9FcNzr033vJaxy9/jSewlDc/2zuf60ZAcAAAIJAAAIJAAAIJAAAIBAAgAAAgkAAAh003sBzG30jzGxjusPddkBAIBAAgAAAgkAAAgkAAAgkAAAgEACAAACCQAACCQAACCQAACAQAIAAAIJAAAIJAAAIND17cPzW+9FjO716f5rw5f/1vC1AVpq9rvx7vHF78aV7AAAQKAvf3//9br3IgCA/fz9/ddrOwAAEOim9wKYXsv3RyQY/Tmn67/O6NefwuwAAEAgAQAAgQQAAAS6vrq6uvJdAHW9Pt33XsIqd48vvZcwNNc/m+tPK/9+CsBHAQEgw2HmewQAAIEEAAAEEgAAEEgAAECgfwPAGwEBYG7LWW8HAAACCQAACCQAACDQDwHgfQAAMKf3M94OAAAEEgAAEOg/AeAxAADM5aPZbgcAAAIJAAAI9GEAeAwAAHM4NtPtAABAoKMBYBcAAMZ2apafHPK3D89v2y8HANjDqQDwCAAAAp0MAI8BAGBMP5vhdgAAINBPA8AuAACM5ZzZbQcAAAKdFQB2AQBgDOfObDsAABDo7ACwCwAAtV0yq+0AAECgiwLALgAA1HTpjLYDAACBLg4AuwAAUMtnZvOndgBEAADU8NmZ7BEAAAT6dADYBQCAvtbMYjsAABBoVQDYBQCAPtbO4NU7ACIAAPa1xezd5BGACACAfWw1c70HAAACbRYAdgEAoK0tZ+2mOwAiAADa2HrGbv4IQAQAwLZazFbvAQCAQE0CwC4AAGyj1UxttgMgAgBgnZaztOkjABEAAJ/TeoY2fw+ACACAy+wxO3d5E6AIAIDz7DUzd/sUgAgAgNP2nJW7fgxQBADAx/aekbt/D4AIAIAf9ZiNXb4ISAQAwD96zcRu3wQoAgBI13MWdv0qYBEAQKreM7D73wLofQIAYG8VZl/3BSzdPjy/9V4DALRSYfAfdN8BWKp0YgBgS9VmXKkAuLqqd4IAYK2Ks63cgpY8EgBgZBUH/0G5HYClyicOAE6pPsNKB8DVVf0TCADvjTC7yi9wySMBACobYfAfDLPQJSEAQCUjDf6D8o8APjLiiQZgTqPOpCEXvWQ3AIAeRh38B0MvfkkIALCH0Qf/wRQHsSQEAGhhlsF/MNXBLAkBALYw2+A/mPKgloQAAJ8x6+A/mPrg3hMDAJwy+9BfijnQJSEAwFLS4D+IO+D3xABApsShvxR98O+JAYC5pQ/9JSfiBEEAMDYD/zgn5kKiAKAmw/4yTtaGxAFAW4b8dv4HVcYz/f8OqgwAAAAASUVORK5CYII=" alt="建築設計 Agent 標誌：藍底白色軸網與柱位，橙色審查標記">
+    <div>
+      <div class="no"><span>手冊編號 ADA-OM-2026-01</span><span>版次 1.0</span><span>2026 年 12 月</span><span>類別 操作手冊</span></div>
+      <h1>建築設計 Agent 使用說明書</h1>
+      <p class="subt">十個技能處理 CAD 圖說作業：圖面擷取、構件分類、工作拆解、審查意見、版本比對、構件資料卡、圖號檢核、設計說明書、資料檢索、簡報彙整</p>
+      <dl class="meta">
+        <dt>適用對象</dt><dd>建築師事務所的建築師、設計師、繪圖員、專案經理</dd>
+        <dt>專案</dt><dd>Arch_Design_Agent 0.1.0</dd>
+        <dt>原始碼</dt><dd><a href="https://github.com/CSChangtw/Arch_Design_Agent" target="_blank" rel="noopener">https://github.com/CSChangtw/Arch_Design_Agent</a></dd>
+        <dt>技術報告</dt><dd><a href="../report/" target="_blank" rel="noopener">ADA-TR-2026-01 建築設計 Agent 規劃設計</a></dd>
+        <dt>授權</dt><dd>MIT</dd>
+      </dl>
+    </div>
+  </div>
+  <div class="actions">
+    <a class="btn pri" href="#s1">開始閱讀</a>
+    <button class="btn sec" id="homeInstall" type="button">安裝到裝置</button>
+    <a class="btn sec" href="../report/" target="_blank" rel="noopener">技術報告</a>
+  </div>
+  <div class="entries">
+    <a href="#s2"><b>安裝</b><span>Claude Code、Codex、Gemini CLI、ChatGPT、Gemini</span></a>
+    <a href="#s3"><b>五分鐘上手</b><span>用示範案跑完十個階段</span></a>
+    <a href="#s4"><b>工作流程</b><span>點選階段看輸入、產出、閘門</span></a>
+    <a href="#s5"><b>技能一覽</b><span>每個技能的常用說法</span></a>
+    <a href="#s12"><b>CAD 軟體接入</b><span>AutoCAD、Archicad 的 MCP 與 DXF</span></a>
+    <a href="#sA"><b>示範案例</b><span>三層 RC 住宅 A → B 版全流程</span></a>
+  </div>
+  <p class="related">另一份文件：技術報告 ADA-TR-2026-01 說明系統的需求、架構、資料模型與驗證結果；本手冊只講怎麼用。</p>
+</section>
+
+<div class="abstract">
+  <h2>摘要</h2>
+  <p>建築設計 Agent 是一套裝在 Claude Code、Codex、Gemini CLI 的多技能外掛，另有 ChatGPT 與 Gemini 網頁版安裝包。它把建築師事務所的 CAD 圖說作業拆成十個階段，每個階段一個技能、一張資料表、一道閘門；數量、差異、圖號與進度一律由 13 支 Python 腳本計算，語言模型只負責判讀與溝通。AutoCAD 透過社群 MCP 伺服器 autocad-mcp-pro 以只讀方式接入，沒有 AutoCAD 時改讀 DXF。示範案為虛構的三層 RC 住宅：一層平面圖 A 版擷取出 16 筆標註、分類出 10 種構件；B 版比對抓到新增 1、刪除 2、修改 3 筆差異；圖號檢核擋下 1 個重號與 1 個跳號；最後一致性檢查為阻擋 0、重要 0、建議 4。腳本另有 42 個邊界測試案例，全部通過。</p>
+  <p style="margin:10px 0 0"><b>關鍵詞</b>　建築設計、CAD、DXF、構件分類、版本比對、審查意見、MCP、AI Agent</p>
+</div>
+
+<h2 id="s1"><span class="n">1</span>概述</h2>
+<h3 id="s1-1"><span class="n">1.1</span>這是什麼</h3>
+<p>事務所每天處理的圖說作業，多半是在不同檔案之間對資料：圖框上的圖號要和圖面清單一致，審查意見要對到圖號與位置，新版圖要找出改了哪裡，說明書的構件數量要和圖面相同。本外掛把這些資料放進同一個專案資料夾，以<b class="t">圖號</b>為主鍵串起來，再用十個技能分段處理。</p>
+<p>每個技能都有<b class="t">閘門</b>：進下一步前必須成立的條件，例如「每則審查意見都有處理人與複核人」。閘門由腳本檢查，沒過就停下來說明缺什麼。<b class="k">數量、差異、缺號、逾期一律由腳本計算，不在對話裡心算</b>，所以結果可以重現。</p>
+<h3 id="s1-2"><span class="n">1.2</span>適用與不適用</h3>
+<p class="tcap"><b>表 1</b>適用範圍</p>
+<div class="tblw"><table class="cards">
+<thead><tr><th>適用</th><th>不適用</th></tr></thead>
+<tbody>
+<tr><td>整理一套圖的圖面清單、尺寸、室名</td><td>建築師簽證與法定責任</td></tr>
+<tr><td>依圖層統計牆長、門窗、柱、樓板、樓梯數量</td><td>建照、使照、都審的法規審查</td></tr>
+<tr><td>審查意見登錄、追蹤到複核關閉</td><td>結構計算與技師簽證</td></tr>
+<tr><td>新舊版 DXF 差異比對</td><td>工程估價（構件數量是設計階段統計，發包前需估價人員複核）</td></tr>
+<tr><td>圖號規則檢核、設計說明書草稿、簡報大綱</td><td>直接改寫使用者的原始 DWG（預設只讀）</td></tr>
+</tbody></table></div>
+<h3 id="s1-3"><span class="n">1.3</span>名詞定義</h3>
+<p class="tcap"><b>表 2</b>名詞定義</p>
+<div class="tblw"><table class="cards">
+<thead><tr><th>名詞</th><th>說明</th></tr></thead>
+<tbody>
+<tr><td>技能（skill）</td><td>一個資料夾加一份 SKILL.md，寫明何時使用、輸入、流程、實務數值、產出格式、閘門、交接、不做的事</td></tr>
+<tr><td>總控</td><td>arch-orchestrator，管階段順序、閘門、版本與交接，不代做細節</td></tr>
+<tr><td>統一專案模型</td><td>一個專案資料夾：project.json 加 9 張 CSV。每個實體只在一張表定義一次，其他表用編碼引用</td></tr>
+<tr><td>閘門</td><td>進下一階段前必須成立、可以檢查的條件</td></tr>
+<tr><td>stale</td><td>上游被修改後，下游已完成的階段標為「需重做」</td></tr>
+<tr><td>MCP</td><td>Model Context Protocol，讓 AI 透過標準介面呼叫外部軟體的工具，例如讀取 AutoCAD 圖面</td></tr>
+<tr><td>DXF</td><td>AutoCAD 的文字交換格式；各家 CAD 都能存，本外掛的腳本直接讀寫</td></tr>
+</tbody></table></div>
+
+<h2 id="s2"><span class="n">2</span>安裝</h2>
+<h3 id="s2-1"><span class="n">2.1</span>環境需求</h3>
+<ul>
+<li>Python 3.9 以上（只用標準函式庫，不必另裝套件）。Windows 安裝時勾選「Add python.exe to PATH」。</li>
+<li>要接 AutoCAD、Archicad 的 MCP 時，另裝 uv：<a href="https://docs.astral.sh/uv/" target="_blank" rel="noopener">https://docs.astral.sh/uv/</a>。</li>
+<li>CAD 圖檔建議提供 DXF。DWG 請在 AutoCAD、中望 ZWCAD 或浩辰 GstarCAD 中另存 DXF；有 AutoCAD 時也可經 MCP 直接讀取。</li>
+</ul>
+<h3 id="s2-2"><span class="n">2.2</span>各平台對照</h3>
+<figure><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA3NTAgMjk4IiB3aWR0aD0iNzUwIiBoZWlnaHQ9IjI5OCIgZm9udC1mYW1pbHk9IidOb3RvIFNhbnMgVEMnLCdNaWNyb3NvZnQgSmhlbmdIZWknLCdQaW5nRmFuZyBUQycsJ0hlaXRpIFRDJyxzYW5zLXNlcmlmIj48cmVjdCB3aWR0aD0iNzUwIiBoZWlnaHQ9IjI5OCIgZmlsbD0iI2ZmZmZmZiIvPjxyZWN0IHg9IjIwIiB5PSIyMCIgd2lkdGg9IjcxMCIgaGVpZ2h0PSIzNiIgZmlsbD0iI2VlZjJmZiIgc3Ryb2tlPSIjYzljMmI0Ii8+PHRleHQgeD0iMzAiIHk9IjQzIiBmb250LXNpemU9IjE0IiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjMWYyMzI4Ij7lubPlj7A8L3RleHQ+PHRleHQgeD0iMjYwIiB5PSI0MyIgZm9udC1zaXplPSIxNCIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iIzFmMjMyOCI+5a6J6KOd5qqUPC90ZXh0Pjx0ZXh0IHg9IjUwMCIgeT0iNDMiIGZvbnQtc2l6ZT0iMTQiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiMxZjIzMjgiPui3keiFs+acrDwvdGV4dD48dGV4dCB4PSI2NDAiIHk9IjQzIiBmb250LXNpemU9IjE0IiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjMWYyMzI4Ij7mjqUgTUNQPC90ZXh0PjxyZWN0IHg9IjIwIiB5PSI1NiIgd2lkdGg9IjcxMCIgaGVpZ2h0PSIzNiIgZmlsbD0iI2ZmZiIgc3Ryb2tlPSIjYzljMmI0Ii8+PHRleHQgeD0iMzAiIHk9Ijc5IiBmb250LXNpemU9IjE0IiBmb250LXdlaWdodD0iNDAwIiBmaWxsPSIjMWYyMzI4Ij5DbGF1ZGUgQ29kZTwvdGV4dD48dGV4dCB4PSIyNjAiIHk9Ijc5IiBmb250LXNpemU9IjE0IiBmb250LXdlaWdodD0iNDAwIiBmaWxsPSIjMWYyMzI4Ij4uY2xhdWRlLXBsdWdpbi88L3RleHQ+PHRleHQgeD0iNTAwIiB5PSI3OSIgZm9udC1zaXplPSIxNCIgZm9udC13ZWlnaHQ9IjQwMCIgZmlsbD0iIzFmMjMyOCI+5pivPC90ZXh0Pjx0ZXh0IHg9IjY0MCIgeT0iNzkiIGZvbnQtc2l6ZT0iMTQiIGZvbnQtd2VpZ2h0PSI0MDAiIGZpbGw9IiMxZjIzMjgiPuaYrzwvdGV4dD48cmVjdCB4PSIyMCIgeT0iOTIiIHdpZHRoPSI3MTAiIGhlaWdodD0iMzYiIGZpbGw9IiNmZmYiIHN0cm9rZT0iI2M5YzJiNCIvPjx0ZXh0IHg9IjMwIiB5PSIxMTUiIGZvbnQtc2l6ZT0iMTQiIGZvbnQtd2VpZ2h0PSI0MDAiIGZpbGw9IiMxZjIzMjgiPkNvZGV4PC90ZXh0Pjx0ZXh0IHg9IjI2MCIgeT0iMTE1IiBmb250LXNpemU9IjE0IiBmb250LXdlaWdodD0iNDAwIiBmaWxsPSIjMWYyMzI4Ij4uY29kZXgtcGx1Z2luLzwvdGV4dD48dGV4dCB4PSI1MDAiIHk9IjExNSIgZm9udC1zaXplPSIxNCIgZm9udC13ZWlnaHQ9IjQwMCIgZmlsbD0iIzFmMjMyOCI+5pivPC90ZXh0Pjx0ZXh0IHg9IjY0MCIgeT0iMTE1IiBmb250LXNpemU9IjE0IiBmb250LXdlaWdodD0iNDAwIiBmaWxsPSIjMWYyMzI4Ij7mmK88L3RleHQ+PHJlY3QgeD0iMjAiIHk9IjEyOCIgd2lkdGg9IjcxMCIgaGVpZ2h0PSIzNiIgZmlsbD0iI2ZmZiIgc3Ryb2tlPSIjYzljMmI0Ii8+PHRleHQgeD0iMzAiIHk9IjE1MSIgZm9udC1zaXplPSIxNCIgZm9udC13ZWlnaHQ9IjQwMCIgZmlsbD0iIzFmMjMyOCI+R2VtaW5pIENMSTwvdGV4dD48dGV4dCB4PSIyNjAiIHk9IjE1MSIgZm9udC1zaXplPSIxNCIgZm9udC13ZWlnaHQ9IjQwMCIgZmlsbD0iIzFmMjMyOCI+Z2VtaW5pLWV4dGVuc2lvbi5qc29uPC90ZXh0Pjx0ZXh0IHg9IjUwMCIgeT0iMTUxIiBmb250LXNpemU9IjE0IiBmb250LXdlaWdodD0iNDAwIiBmaWxsPSIjMWYyMzI4Ij7mmK88L3RleHQ+PHRleHQgeD0iNjQwIiB5PSIxNTEiIGZvbnQtc2l6ZT0iMTQiIGZvbnQtd2VpZ2h0PSI0MDAiIGZpbGw9IiMxZjIzMjgiPuaYrzwvdGV4dD48cmVjdCB4PSIyMCIgeT0iMTY0IiB3aWR0aD0iNzEwIiBoZWlnaHQ9IjM2IiBmaWxsPSIjZmZmIiBzdHJva2U9IiNjOWMyYjQiLz48dGV4dCB4PSIzMCIgeT0iMTg3IiBmb250LXNpemU9IjE0IiBmb250LXdlaWdodD0iNDAwIiBmaWxsPSIjMWYyMzI4Ij5DbGF1ZGUuYWnvvI9DaGF0R1BUIOaKgOiDvTwvdGV4dD48dGV4dCB4PSIyNjAiIHk9IjE4NyIgZm9udC1zaXplPSIxNCIgZm9udC13ZWlnaHQ9IjQwMCIgZmlsbD0iIzFmMjMyOCI+ZGlzdC9hZ2VudC1za2lsbC8qLnppcDwvdGV4dD48dGV4dCB4PSI1MDAiIHk9IjE4NyIgZm9udC1zaXplPSIxNCIgZm9udC13ZWlnaHQ9IjQwMCIgZmlsbD0iIzFmMjMyOCI+6KaW5pa55qGIPC90ZXh0Pjx0ZXh0IHg9IjY0MCIgeT0iMTg3IiBmb250LXNpemU9IjE0IiBmb250LXdlaWdodD0iNDAwIiBmaWxsPSIjMWYyMzI4Ij7lkKY8L3RleHQ+PHJlY3QgeD0iMjAiIHk9IjIwMCIgd2lkdGg9IjcxMCIgaGVpZ2h0PSIzNiIgZmlsbD0iI2ZmZiIgc3Ryb2tlPSIjYzljMmI0Ii8+PHRleHQgeD0iMzAiIHk9IjIyMyIgZm9udC1zaXplPSIxNCIgZm9udC13ZWlnaHQ9IjQwMCIgZmlsbD0iIzFmMjMyOCI+Q2hhdEdQVCDoh6roqIIgR1BUPC90ZXh0Pjx0ZXh0IHg9IjI2MCIgeT0iMjIzIiBmb250LXNpemU9IjE0IiBmb250LXdlaWdodD0iNDAwIiBmaWxsPSIjMWYyMzI4Ij5kaXN0L2N1c3RvbS1ncHQvPC90ZXh0Pjx0ZXh0IHg9IjUwMCIgeT0iMjIzIiBmb250LXNpemU9IjE0IiBmb250LXdlaWdodD0iNDAwIiBmaWxsPSIjMWYyMzI4Ij7nqIvlvI/norzop6Pora/lmag8L3RleHQ+PHRleHQgeD0iNjQwIiB5PSIyMjMiIGZvbnQtc2l6ZT0iMTQiIGZvbnQtd2VpZ2h0PSI0MDAiIGZpbGw9IiMxZjIzMjgiPuWQpjwvdGV4dD48cmVjdCB4PSIyMCIgeT0iMjM2IiB3aWR0aD0iNzEwIiBoZWlnaHQ9IjM2IiBmaWxsPSIjZmZmIiBzdHJva2U9IiNjOWMyYjQiLz48dGV4dCB4PSIzMCIgeT0iMjU5IiBmb250LXNpemU9IjE0IiBmb250LXdlaWdodD0iNDAwIiBmaWxsPSIjMWYyMzI4Ij5HZW1pbmkgR2VtPC90ZXh0Pjx0ZXh0IHg9IjI2MCIgeT0iMjU5IiBmb250LXNpemU9IjE0IiBmb250LXdlaWdodD0iNDAwIiBmaWxsPSIjMWYyMzI4Ij5kaXN0L2dlbWluaS1nZW0vPC90ZXh0Pjx0ZXh0IHg9IjUwMCIgeT0iMjU5IiBmb250LXNpemU9IjE0IiBmb250LXdlaWdodD0iNDAwIiBmaWxsPSIjMWYyMzI4Ij7lkKbvvIjmiYvnrpfvvIk8L3RleHQ+PHRleHQgeD0iNjQwIiB5PSIyNTkiIGZvbnQtc2l6ZT0iMTQiIGZvbnQtd2VpZ2h0PSI0MDAiIGZpbGw9IiMxZjIzMjgiPuWQpjwvdGV4dD48dGV4dCB4PSIyMCIgeT0iMjgyIiBmb250LXNpemU9IjEyIiBmaWxsPSIjNTc2MDZhIj7mioDog73lj6rlnKggc2tpbGxzLyDntq3orbfkuIDku73vvJvntrLpoIHniYjlronoo53ljIXnlLEgcGxhdGZvcm1zL2J1aWxkX3BhY2thZ2VzLnB5IOeUoueUn+OAgjwvdGV4dD48L3N2Zz4=" alt="六種平台的安裝檔、能否跑腳本、能否接 MCP 對照表" loading="lazy"><figcaption><b>圖 1</b>各平台安裝檔與能力對照</figcaption></figure>
+<h3 id="s2-3"><span class="n">2.3</span>Claude Code</h3>
+<p>在 Claude Code 中輸入：</p>
+<pre>/plugin marketplace add CSChangtw/Arch_Design_Agent
+/plugin install arch-design-agent@cschangtw-agents</pre>
+<p>Claude Code 2.1.275 以後也可以一步安裝：<code>/plugin install arch-design-agent --marketplace CSChangtw/Arch_Design_Agent</code>。開發或試用本機資料夾時用 <code>claude --plugin-dir ./Arch_Design_Agent</code>。裝好後輸入 <code>/mcp</code> 應看到 autocad 與 archicad 兩個伺服器。</p>
+<h3 id="s2-4"><span class="n">2.4</span>Codex 與 Gemini CLI</h3>
+<pre>codex plugin marketplace add CSChangtw/Arch_Design_Agent
+codex plugin add arch-design-agent@cschangtw-agents
+
+gemini extensions install https://github.com/CSChangtw/Arch_Design_Agent</pre>
+<p>Gemini CLI 另有四個快捷指令：<code>/arch:start</code>（開案或接續）、<code>/arch:check</code>（一致性檢查）、<code>/arch:compare</code>（版本比對）、<code>/arch:numbering</code>（圖號檢核）。</p>
+<h3 id="s2-5"><span class="n">2.5</span>ChatGPT、Claude.ai 與 Gemini 網頁版</h3>
+<p class="tcap"><b>表 3</b>網頁版安裝包</p>
+<div class="tblw"><table class="cards">
+<thead><tr><th>平台</th><th>檔案</th><th>步驟</th></tr></thead>
+<tbody>
+<tr><td>Claude.ai 技能、ChatGPT 技能</td><td>dist/agent-skill/arch-design-agent.zip</td><td>設定 → 技能 → 上傳 zip</td></tr>
+<tr><td>ChatGPT 自訂 GPT</td><td>dist/custom-gpt/</td><td>建立 GPT，貼上 instructions.md，上傳 knowledge/ 的 4 個檔，勾選程式碼解譯器；細節見 SETUP.md</td></tr>
+<tr><td>Gemini Gem</td><td>dist/gemini-gem/</td><td>Gem 管理員 → 新增，貼上 instructions.md，上傳 knowledge/ 的 4 個 .txt</td></tr>
+</tbody></table></div>
+<div class="note"><b class="k">注意</b>　網頁版不能接 MCP，也不會保留檔案。每完成一段，請把專案資料夾壓成 zip 下載，下次上傳接續。Gemini Gem 不能執行程式，數字會以手算列式並註明，正式交付前要在可執行腳本的平台重算。</div>
+<h3 id="s2-6"><span class="n">2.6</span>平台差異</h3>
+<p class="tcap"><b>表 4</b>各平台能做的事</p>
+<div class="tblw"><table class="cards">
+<thead><tr><th>功能</th><th>Claude Code、Codex、Gemini CLI</th><th>技能包、自訂 GPT</th><th>Gemini Gem</th></tr></thead>
+<tbody>
+<tr><td>DXF 擷取、分類、比對</td><td>可</td><td>可（上傳 DXF）</td><td>不可</td></tr>
+<tr><td>連 AutoCAD、Archicad</td><td>可（MCP）</td><td>不可</td><td>不可</td></tr>
+<tr><td>檢查、統計、說明書、簡報大綱</td><td>腳本</td><td>腳本</td><td>手算列式</td></tr>
+<tr><td>專案資料保存</td><td>本機資料夾</td><td>每次下載 zip</td><td>每次複製 CSV</td></tr>
+</tbody></table></div>
+
+<h2 id="s3"><span class="n">3</span>五分鐘上手</h2>
+<p>外掛附一個虛構的示範案（三層 RC 住宅），在本機執行一行就能從零重建並跑完十個階段：</p>
+<pre>cd Arch_Design_Agent
+bash examples/run_sample.sh</pre>
+<p>最後一段是一致性檢查，看到「結果：阻擋 0、重要 0、建議 4」就代表環境沒問題。四個建議是資料卡的尺寸待結構計算書核定，屬於刻意保留的待確認項目。</p>
+<figure><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAwIDE5NCIgd2lkdGg9IjEwMDAiIGhlaWdodD0iMTk0IiBmb250LWZhbWlseT0iJ05vdG8gU2FucyBUQycsJ01pY3Jvc29mdCBKaGVuZ0hlaScsJ1BpbmdGYW5nIFRDJywnSGVpdGkgVEMnLHNhbnMtc2VyaWYiPjxyZWN0IHdpZHRoPSIxMDAwIiBoZWlnaHQ9IjE5NCIgcng9IjEwIiBmaWxsPSIjMWUxZTFlIi8+PHJlY3Qgd2lkdGg9IjEwMDAiIGhlaWdodD0iMzQiIHJ4PSIxMCIgZmlsbD0iIzJkMmQyZCIvPjxyZWN0IHk9IjI0IiB3aWR0aD0iMTAwMCIgaGVpZ2h0PSIxMCIgZmlsbD0iIzJkMmQyZCIvPjxjaXJjbGUgY3g9IjIwIiBjeT0iMTciIHI9IjYiIGZpbGw9IiNmZjVmNTciLz48Y2lyY2xlIGN4PSI0MCIgY3k9IjE3IiByPSI2IiBmaWxsPSIjZmViYzJlIi8+PGNpcmNsZSBjeD0iNjAiIGN5PSIxNyIgcj0iNiIgZmlsbD0iIzI4Yzg0MCIvPjx0ZXh0IHg9IjUwMC4wIiB5PSIyMiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1zaXplPSIxMyIgZmlsbD0iI2JiYiI+cHl0aG9uMyBzY3JpcHRzL2NoZWNrX3Byb2plY3QucHkgZXhhbXBsZXMvc2FtcGxlLWhvdXNl77yI5Lqk5LuY5YmN77yJPC90ZXh0Pjx0ZXh0IHg9IjE4IiB5PSI1OCIgZm9udC1mYW1pbHk9IidDYXNjYWRpYSBNb25vJywnQ29uc29sYXMnLCdOb3RvIFNhbnMgTW9ubyBDSksgVEMnLCdNZW5sbycsbW9ub3NwYWNlIiBmb250LXNpemU9IjE0IiBmaWxsPSIjN2VlNzg3IiB4bWw6c3BhY2U9InByZXNlcnZlIj4kIHB5dGhvbjMgc2NyaXB0cy9jaGVja19wcm9qZWN0LnB5IGV4YW1wbGVzL3NhbXBsZS1ob3VzZTwvdGV4dD48dGV4dCB4PSIxOCIgeT0iNzkiIGZvbnQtZmFtaWx5PSInQ2FzY2FkaWEgTW9ubycsJ0NvbnNvbGFzJywnTm90byBTYW5zIE1vbm8gQ0pLIFRDJywnTWVubG8nLG1vbm9zcGFjZSIgZm9udC1zaXplPSIxNCIgZmlsbD0iI2E1YTVhNSIgeG1sOnNwYWNlPSJwcmVzZXJ2ZSI+W+W7uuitsF0gY2F0YWxvZyAg6LOH5paZ5Y2hIEstQTEtMDEtMDAxIOW+heeiuuiqje+8muWwuuWvuDwvdGV4dD48dGV4dCB4PSIxOCIgeT0iMTAwIiBmb250LWZhbWlseT0iJ0Nhc2NhZGlhIE1vbm8nLCdDb25zb2xhcycsJ05vdG8gU2FucyBNb25vIENKSyBUQycsJ01lbmxvJyxtb25vc3BhY2UiIGZvbnQtc2l6ZT0iMTQiIGZpbGw9IiNhNWE1YTUiIHhtbDpzcGFjZT0icHJlc2VydmUiPlvlu7rorbBdIGNhdGFsb2cgIOizh+aWmeWNoSBLLUExLTAxLTAwMiDlvoXnorroqo3vvJrlsLrlr7jjgIHmnZDos6o8L3RleHQ+PHRleHQgeD0iMTgiIHk9IjEyMSIgZm9udC1mYW1pbHk9IidDYXNjYWRpYSBNb25vJywnQ29uc29sYXMnLCdOb3RvIFNhbnMgTW9ubyBDSksgVEMnLCdNZW5sbycsbW9ub3NwYWNlIiBmb250LXNpemU9IjE0IiBmaWxsPSIjYTVhNWE1IiB4bWw6c3BhY2U9InByZXNlcnZlIj5b5bu66K2wXSBjYXRhbG9nICDos4fmlpnljaEgSy1BMS0wMS0wMDQg5b6F56K66KqN77ya5bC65a+4PC90ZXh0Pjx0ZXh0IHg9IjE4IiB5PSIxNDIiIGZvbnQtZmFtaWx5PSInQ2FzY2FkaWEgTW9ubycsJ0NvbnNvbGFzJywnTm90byBTYW5zIE1vbm8gQ0pLIFRDJywnTWVubG8nLG1vbm9zcGFjZSIgZm9udC1zaXplPSIxNCIgZmlsbD0iI2E1YTVhNSIgeG1sOnNwYWNlPSJwcmVzZXJ2ZSI+W+W7uuitsF0gY2F0YWxvZyAg6LOH5paZ5Y2hIEstQTEtMDEtMDEwIOW+heeiuuiqje+8muWwuuWvuDwvdGV4dD48dGV4dCB4PSIxOCIgeT0iMTYzIiBmb250LWZhbWlseT0iJ0Nhc2NhZGlhIE1vbm8nLCdDb25zb2xhcycsJ05vdG8gU2FucyBNb25vIENKSyBUQycsJ01lbmxvJyxtb25vc3BhY2UiIGZvbnQtc2l6ZT0iMTQiIGZpbGw9IiM3OWMwZmYiIHhtbDpzcGFjZT0icHJlc2VydmUiPue1kOaenO+8mumYu+aTiyAw44CB6YeN6KaBIDDjgIHlu7rorbAgNDwvdGV4dD48L3N2Zz4=" alt="終端機畫面：check_project.py 輸出四個建議與結果阻擋 0、重要 0、建議 4" loading="lazy"><figcaption><b>圖 2</b>示範案交付前的一致性檢查</figcaption></figure>
+<p>接著在 Claude Code 對話中試這幾句，體會技能怎麼被叫用：</p>
+<p class="tcap"><b>表 5</b>上手練習</p>
+<div class="tblw"><table class="cards">
+<thead><tr><th>對 Claude 說</th><th>會用到的技能</th><th>預期結果</th></tr></thead>
+<tbody>
+<tr><td>examples/sample-house 現在做到哪？</td><td>arch-orchestrator</td><td>十個階段都完成、版本 v2、檢查阻擋 0</td></tr>
+<tr><td>A1-01 從 A 版到 B 版改了什麼？</td><td>arch-compare</td><td>主臥門西移 1,000 mm、北側加窗、拆除東側隔間、次臥改書房</td></tr>
+<tr><td>還有哪些審查意見沒關？</td><td>arch-review</td><td>全部關閉，結案率 100%</td></tr>
+<tr><td>說明書還缺什麼？</td><td>arch-spec</td><td>待補 5 項：結構計算書未核定、4 張資料卡尺寸</td></tr>
+</tbody></table></div>
+
+<h2 id="s4"><span class="n">4</span>工作流程</h2>
+<figure><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMTgwIDY3MCIgd2lkdGg9IjExODAiIGhlaWdodD0iNjcwIiBmb250LWZhbWlseT0iJ05vdG8gU2FucyBUQycsJ01pY3Jvc29mdCBKaGVuZ0hlaScsJ1BpbmdGYW5nIFRDJywnSGVpdGkgVEMnLHNhbnMtc2VyaWYiPjxyZWN0IHdpZHRoPSIxMTgwIiBoZWlnaHQ9IjY3MCIgZmlsbD0iI2ZiZjhmMiIvPjxkZWZzPjxtYXJrZXIgaWQ9ImFoIiB2aWV3Qm94PSIwIDAgMTAgMTAiIHJlZlg9IjkiIHJlZlk9IjUiIG1hcmtlcldpZHRoPSI3IiBtYXJrZXJIZWlnaHQ9IjciIG9yaWVudD0iYXV0by1zdGFydC1yZXZlcnNlIj48cGF0aCBkPSJNMCAwTDEwIDVMMCAxMHoiIGZpbGw9IiM1NzYwNmEiLz48L21hcmtlcj48L2RlZnM+PHJlY3QgeD0iMzkwIiB5PSI2MDAiIHdpZHRoPSI0MjAiIGhlaWdodD0iNTAiIHJ4PSI4IiBmaWxsPSIjZWVmMmZmIiBzdHJva2U9IiMxZDRlZDgiIHN0cm9rZS13aWR0aD0iMS41Ii8+PHRleHQgeD0iNjAwLjAiIHk9IjYzMC4wIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjE0IiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjMWQ0ZWQ4Ij5hcmNoLW9yY2hlc3RyYXRvciDnuL3mjqfvvJrpoIbluo/jgIHplpjploDjgIHniYjmnKzjgIHkuqTmjqXjgIHpgLLluqbnnIvmnb88L3RleHQ+PGxpbmUgeDE9IjIzMCIgeTE9IjIyMi4wIiB4Mj0iMjY2IiB5Mj0iMTEyLjAiIHN0cm9rZT0iIzU3NjA2YSIgc3Ryb2tlLXdpZHRoPSIxLjYiIG1hcmtlci1lbmQ9InVybCgjYWgpIi8+PGxpbmUgeDE9IjIzMCIgeTE9IjIyMi4wIiB4Mj0iMjY2IiB5Mj0iMjIyLjAiIHN0cm9rZT0iIzU3NjA2YSIgc3Ryb2tlLXdpZHRoPSIxLjYiIG1hcmtlci1lbmQ9InVybCgjYWgpIi8+PGxpbmUgeDE9IjIzMCIgeTE9IjIyMi4wIiB4Mj0iMjY2IiB5Mj0iMzMyLjAiIHN0cm9rZT0iIzU3NjA2YSIgc3Ryb2tlLXdpZHRoPSIxLjYiIG1hcmtlci1lbmQ9InVybCgjYWgpIi8+PGxpbmUgeDE9IjQ2MCIgeTE9IjExMi4wIiB4Mj0iNDk2IiB5Mj0iNzIuMCIgc3Ryb2tlPSIjNTc2MDZhIiBzdHJva2Utd2lkdGg9IjEuNiIgbWFya2VyLWVuZD0idXJsKCNhaCkiLz48bGluZSB4MT0iNDYwIiB5MT0iMTEyLjAiIHgyPSI0OTYiIHkyPSIxNjIuMCIgc3Ryb2tlPSIjNTc2MDZhIiBzdHJva2Utd2lkdGg9IjEuNiIgbWFya2VyLWVuZD0idXJsKCNhaCkiLz48bGluZSB4MT0iMjMwIiB5MT0iMjIyLjAiIHgyPSIyNjYiIHkyPSI0NDIuMCIgc3Ryb2tlPSIjNTc2MDZhIiBzdHJva2Utd2lkdGg9IjEuNiIgbWFya2VyLWVuZD0idXJsKCNhaCkiLz48bGluZSB4MT0iNjkwIiB5MT0iMTYyLjAiIHgyPSI3MjYiIHkyPSIyODIuMCIgc3Ryb2tlPSIjNTc2MDZhIiBzdHJva2Utd2lkdGg9IjEuNiIgbWFya2VyLWVuZD0idXJsKCNhaCkiLz48bGluZSB4MT0iNDYwIiB5MT0iNDQyLjAiIHgyPSI3MjYiIHkyPSIyODIuMCIgc3Ryb2tlPSIjNTc2MDZhIiBzdHJva2Utd2lkdGg9IjEuNiIgbWFya2VyLWVuZD0idXJsKCNhaCkiLz48bGluZSB4MT0iMjMwIiB5MT0iMjIyLjAiIHgyPSIyNjYiIHkyPSI1NTIuMCIgc3Ryb2tlPSIjNTc2MDZhIiBzdHJva2Utd2lkdGg9IjEuNiIgbWFya2VyLWVuZD0idXJsKCNhaCkiLz48bGluZSB4MT0iNDYwIiB5MT0iMjIyLjAiIHgyPSI5NTYiIHkyPSI0NjIuMCIgc3Ryb2tlPSIjNTc2MDZhIiBzdHJva2Utd2lkdGg9IjEuNiIgbWFya2VyLWVuZD0idXJsKCNhaCkiLz48bGluZSB4MT0iNDYwIiB5MT0iMzMyLjAiIHgyPSI5NTYiIHkyPSI0NjIuMCIgc3Ryb2tlPSIjNTc2MDZhIiBzdHJva2Utd2lkdGg9IjEuNiIgbWFya2VyLWVuZD0idXJsKCNhaCkiLz48bGluZSB4MT0iNjkwIiB5MT0iNzIuMCIgeDI9Ijk1NiIgeTI9IjQ2Mi4wIiBzdHJva2U9IiM1NzYwNmEiIHN0cm9rZS13aWR0aD0iMS42IiBtYXJrZXItZW5kPSJ1cmwoI2FoKSIvPjxsaW5lIHgxPSI5MjAiIHkxPSIyODIuMCIgeDI9Ijk1NiIgeTI9IjQ2Mi4wIiBzdHJva2U9IiM1NzYwNmEiIHN0cm9rZS13aWR0aD0iMS42IiBtYXJrZXItZW5kPSJ1cmwoI2FoKSIvPjxyZWN0IHg9IjQwIiB5PSIxOTAiIHdpZHRoPSIxOTAiIGhlaWdodD0iNjQiIHJ4PSI4IiBmaWxsPSIjZmZmIiBzdHJva2U9IiNjOWMyYjQiIHN0cm9rZS13aWR0aD0iMS41Ii8+PHRleHQgeD0iMTM1LjAiIHk9IjIxOC4wIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjE0IiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjMWYyMzI4Ij4xIOWclumdouizh+ioiuaTt+WPljwvdGV4dD48dGV4dCB4PSIxMzUuMCIgeT0iMjM3LjAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc2l6ZT0iMTIiIGZpbGw9IiM1NzYwNmEiPmFyY2gtZXh0cmFjdDwvdGV4dD48cmVjdCB4PSIyNzAiIHk9IjgwIiB3aWR0aD0iMTkwIiBoZWlnaHQ9IjY0IiByeD0iOCIgZmlsbD0iI2ZmZiIgc3Ryb2tlPSIjYzljMmI0IiBzdHJva2Utd2lkdGg9IjEuNSIvPjx0ZXh0IHg9IjM2NS4wIiB5PSIxMDguMCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1zaXplPSIxNCIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iIzFmMjMyOCI+MiBDQUQg5qeL5Lu25YiG6aGePC90ZXh0Pjx0ZXh0IHg9IjM2NS4wIiB5PSIxMjcuMCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1zaXplPSIxMiIgZmlsbD0iIzU3NjA2YSI+YXJjaC1jbGFzc2lmeTwvdGV4dD48cmVjdCB4PSIyNzAiIHk9IjE5MCIgd2lkdGg9IjE5MCIgaGVpZ2h0PSI2NCIgcng9IjgiIGZpbGw9IiNmZmYiIHN0cm9rZT0iI2M5YzJiNCIgc3Ryb2tlLXdpZHRoPSIxLjUiLz48dGV4dCB4PSIzNjUuMCIgeT0iMjE4LjAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc2l6ZT0iMTQiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiMxZjIzMjgiPjMg6Kit6KiI5bel5L2c5ouG6KejPC90ZXh0Pjx0ZXh0IHg9IjM2NS4wIiB5PSIyMzcuMCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1zaXplPSIxMiIgZmlsbD0iIzU3NjA2YSI+YXJjaC10YXNrczwvdGV4dD48cmVjdCB4PSIyNzAiIHk9IjMwMCIgd2lkdGg9IjE5MCIgaGVpZ2h0PSI2NCIgcng9IjgiIGZpbGw9IiNmZmYiIHN0cm9rZT0iI2M5YzJiNCIgc3Ryb2tlLXdpZHRoPSIxLjUiLz48dGV4dCB4PSIzNjUuMCIgeT0iMzI4LjAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc2l6ZT0iMTIiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiMxZjIzMjgiPjQg5a+p5p+l5oSP6KaL6IiH5ZyW6Z2i6Ki76KiY5b2Z5pW0PC90ZXh0Pjx0ZXh0IHg9IjM2NS4wIiB5PSIzNDcuMCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1zaXplPSIxMiIgZmlsbD0iIzU3NjA2YSI+YXJjaC1yZXZpZXc8L3RleHQ+PHJlY3QgeD0iMjcwIiB5PSI0MTAiIHdpZHRoPSIxOTAiIGhlaWdodD0iNjQiIHJ4PSI4IiBmaWxsPSIjZmZmIiBzdHJva2U9IiNjOWMyYjQiIHN0cm9rZS13aWR0aD0iMS41Ii8+PHRleHQgeD0iMzY1LjAiIHk9IjQzOC4wIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjE0IiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjMWYyMzI4Ij43IOWclumdoue3qOiZn+imj+WJh+aqouaguDwvdGV4dD48dGV4dCB4PSIzNjUuMCIgeT0iNDU3LjAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc2l6ZT0iMTIiIGZpbGw9IiM1NzYwNmEiPmFyY2gtbnVtYmVyaW5nPC90ZXh0PjxyZWN0IHg9IjI3MCIgeT0iNTIwIiB3aWR0aD0iMTkwIiBoZWlnaHQ9IjY0IiByeD0iOCIgZmlsbD0iI2ZmZiIgc3Ryb2tlPSIjYzljMmI0IiBzdHJva2Utd2lkdGg9IjEuNSIvPjx0ZXh0IHg9IjM2NS4wIiB5PSI1NDguMCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1zaXplPSIxNCIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iIzFmMjMyOCI+OSDoqK3oqIjos4fmlpnmqqLntKI8L3RleHQ+PHRleHQgeD0iMzY1LjAiIHk9IjU2Ny4wIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjEyIiBmaWxsPSIjNTc2MDZhIj5hcmNoLXNlYXJjaDwvdGV4dD48cmVjdCB4PSI1MDAiIHk9IjQwIiB3aWR0aD0iMTkwIiBoZWlnaHQ9IjY0IiByeD0iOCIgZmlsbD0iI2ZmZiIgc3Ryb2tlPSIjYzljMmI0IiBzdHJva2Utd2lkdGg9IjEuNSIvPjx0ZXh0IHg9IjU5NS4wIiB5PSI2OC4wIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjE0IiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjMWYyMzI4Ij41IOWclumdoueJiOacrOW3rueVsOavlOWwjTwvdGV4dD48dGV4dCB4PSI1OTUuMCIgeT0iODcuMCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1zaXplPSIxMiIgZmlsbD0iIzU3NjA2YSI+YXJjaC1jb21wYXJlPC90ZXh0PjxyZWN0IHg9IjUwMCIgeT0iMTMwIiB3aWR0aD0iMTkwIiBoZWlnaHQ9IjY0IiByeD0iOCIgZmlsbD0iI2ZmZiIgc3Ryb2tlPSIjYzljMmI0IiBzdHJva2Utd2lkdGg9IjEuNSIvPjx0ZXh0IHg9IjU5NS4wIiB5PSIxNTguMCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1zaXplPSIxMiIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iIzFmMjMyOCI+NiDmp4vku7bos4fmlpnluqvmj4/ov7DnlJ/miJA8L3RleHQ+PHRleHQgeD0iNTk1LjAiIHk9IjE3Ny4wIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjEyIiBmaWxsPSIjNTc2MDZhIj5hcmNoLWNhdGFsb2c8L3RleHQ+PHJlY3QgeD0iNzMwIiB5PSIyNTAiIHdpZHRoPSIxOTAiIGhlaWdodD0iNjQiIHJ4PSI4IiBmaWxsPSIjZmZmIiBzdHJva2U9IiNjOWMyYjQiIHN0cm9rZS13aWR0aD0iMS41Ii8+PHRleHQgeD0iODI1LjAiIHk9IjI3OC4wIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjE0IiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjMWYyMzI4Ij44IOioreioiOiqquaYjuaWh+S7tue3qOijvTwvdGV4dD48dGV4dCB4PSI4MjUuMCIgeT0iMjk3LjAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc2l6ZT0iMTIiIGZpbGw9IiM1NzYwNmEiPmFyY2gtc3BlYzwvdGV4dD48cmVjdCB4PSI5NjAiIHk9IjQzMCIgd2lkdGg9IjE5MCIgaGVpZ2h0PSI2NCIgcng9IjgiIGZpbGw9IiNmZmYiIHN0cm9rZT0iI2M5YzJiNCIgc3Ryb2tlLXdpZHRoPSIxLjUiLz48dGV4dCB4PSIxMDU1LjAiIHk9IjQ1OC4wIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjE0IiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjMWYyMzI4Ij4xMCDnsKHloLHoiIfmiJDmnpzlvZnmlbQ8L3RleHQ+PHRleHQgeD0iMTA1NS4wIiB5PSI0NzcuMCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1zaXplPSIxMiIgZmlsbD0iIzU3NjA2YSI+YXJjaC1wcmVzZW50PC90ZXh0Pjx0ZXh0IHg9IjQwIiB5PSIzMCIgZm9udC1zaXplPSIxMyIgZmlsbD0iIzU3NjA2YSI+566t6aCt77yd5LiK5ri4IOKGkiDkuIvmuLjjgIIxIOWujOaIkOW+jCAy44CBM+OAgTTjgIE344CBOSDlj6/lubPooYzvvJs144CBNiDnrYkgMu+8mzgg562JIDYg6IiHIDfvvJsxMCDmnIDlvozmlLbmloLjgILmr4/lgIvmlrnmoYbnmoTplpjploDopovooajjgII8L3RleHQ+PC9zdmc+" alt="十個階段的流程圖：擷取之後分出分類、工作、審查、編號、檢索，再收斂到說明書與簡報" loading="lazy"><figcaption><b>圖 3</b>十個階段與上下游</figcaption></figure>
+<p>點選階段，看它的輸入、產出與閘門：</p>
+<div class="stagew" id="stagew"></div>
+<div class="stagebox" id="stagebox" aria-live="polite"></div>
+<p>擷取是所有階段的起點。擷取完成後，構件分類、工作拆解、審查意見、圖號檢核、資料檢索可以平行；版本比對與資料卡要等構件分類；說明書等資料卡與圖號檢核；簡報最後收斂。總控一次只推進一個閘門。</p>
+
+<h2 id="s5"><span class="n">5</span>技能一覽</h2>
+<p class="tcap"><b>表 6</b>技能與常用說法</p>
+<div class="tblw"><table class="cards">
+<thead><tr><th>技能</th><th>做什麼</th><th>常用說法</th></tr></thead>
+<tbody>
+<tr><td>arch-orchestrator</td><td>開案、接續、進度看板、改了什麼要重做</td><td>開一個新案子；現在做到哪；A1-01 換新版了，哪些要更新</td></tr>
+<tr><td>arch-extract</td><td>圖面清單、尺寸、標註、室名、軸線</td><td>讀這張平面圖；這套圖有哪些圖；把尺寸抓出來</td></tr>
+<tr><td>arch-classify</td><td>構件分類與數量統計</td><td>統計門窗數量；把構件分類；牆總長多少</td></tr>
+<tr><td>arch-tasks</td><td>工作項目、負責人、期限、驗收條件</td><td>幫我排設計工作；誰在做什麼；哪些逾期了</td></tr>
+<tr><td>arch-review</td><td>審查意見登錄、追蹤、雲形標註</td><td>把這份審查意見整理成修正清單；在圖上標出修改位置</td></tr>
+<tr><td>arch-compare</td><td>新舊版差異、變更摘要</td><td>比對這兩版；B 版改了哪裡；意見有沒有改到</td></tr>
+<tr><td>arch-catalog</td><td>構件資料卡</td><td>幫構件建資料卡；這根柱的規格是什麼</td></tr>
+<tr><td>arch-numbering</td><td>圖號、版次、比例、日期檢核</td><td>檢查圖號有沒有重號跳號；建立圖號規則</td></tr>
+<tr><td>arch-spec</td><td>設計說明書草稿與待補清單</td><td>寫設計說明書；送審文件還缺什麼</td></tr>
+<tr><td>arch-search</td><td>資料檢索與來源登錄</td><td>主臥在哪些圖和意見出現過；找混凝土規格的依據</td></tr>
+<tr><td>arch-present</td><td>簡報大綱</td><td>準備業主簡報；整理這期成果</td></tr>
+</tbody></table></div>
+
+<h2 id="s6"><span class="n">6</span>常見情境</h2>
+<h3 id="s6-1"><span class="n">6.1</span>新案：整理一整套圖</h3>
+<ol class="steps">
+<li>對 Claude 說「開一個新案子，案名○○，圖在 00_cad 資料夾」。總控建立專案資料夾。</li>
+<li>每張 DXF 跑一次擷取；只有清單沒有檔案的圖（剖面、詳圖）直接補進圖面清單。</li>
+<li>建立圖號規則並檢核，修到阻擋 0。</li>
+<li>平面圖做構件分類，補構件名稱與材質；看不出來的留空。</li>
+</ol>
+<h3 id="s6-2"><span class="n">6.2</span>新版圖進來</h3>
+<ol class="steps">
+<li>說「A1-01 出 B 版了」。總控先列出受影響的階段（見第 10 章），經你同意才標記。</li>
+<li>arch-compare 比對 A、B 兩版，逐筆複核。</li>
+<li>以 B 版重跑擷取與分類；同一構件沿用原編碼，人工改過的名稱與材質會保留。</li>
+<li>對照審查意見，改到的請複核人關閉；變更寫進 project.json 的變更紀錄。</li>
+</ol>
+<h3 id="s6-3"><span class="n">6.3</span>審查會後</h3>
+<p>把會議紀錄或紅線圖照片丟給 arch-review，它會逐則拆開、對圖號、分級、指派處理人與複核人，並可輸出雲形標註 DXF 疊在原圖上。阻擋級意見全部關閉前，總控不會讓流程往簡報推進。</p>
+<h3 id="s6-4"><span class="n">6.4</span>出圖前檢核</h3>
+<pre>python3 scripts/check_numbering.py &lt;專案&gt;
+python3 scripts/check_project.py &lt;專案&gt;
+python3 scripts/build_spec.py &lt;專案&gt; --only-approved</pre>
+<p>送審版說明書加 <code>--only-approved</code>，只收狀態為「核定」的圖；其餘列入待補清單。</p>
+
+<h2 id="s7"><span class="n">7</span>專案資料與編碼</h2>
+<pre>&lt;專案&gt;/
+  project.json            名稱、版本、各階段狀態、決策、變更、交接
+  00_cad/                 原始 DXF／DWG（只讀）
+  01_extract/             drawings.csv、annotations.csv、layers_&lt;圖號&gt;.csv
+  02_classify/            elements.csv、element_summary.csv
+  03_tasks/               tasks.csv、task_status.md
+  04_review/              comments.csv、review_status.md、markup_&lt;圖號&gt;.dxf
+  05_compare/             changes.csv、change_summary.md、change_&lt;圖號&gt;_&lt;舊&gt;-&lt;新&gt;.md
+  06_catalog/             element_cards.csv
+  07_numbering/           numbering_rules.csv、numbering_report.csv
+  08_spec/                construction_notes.md、design_spec.md
+  09_search/              sources.csv、search_log.md
+  10_present/             deck_outline.md</pre>
+<figure><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDIwIDU0NSIgd2lkdGg9IjEwMjAiIGhlaWdodD0iNTQ1IiBmb250LWZhbWlseT0iJ05vdG8gU2FucyBUQycsJ01pY3Jvc29mdCBKaGVuZ0hlaScsJ1BpbmdGYW5nIFRDJywnSGVpdGkgVEMnLHNhbnMtc2VyaWYiPjxyZWN0IHdpZHRoPSIxMDIwIiBoZWlnaHQ9IjU0NSIgZmlsbD0iI2ZiZjhmMiIvPjxkZWZzPjxtYXJrZXIgaWQ9ImFoIiB2aWV3Qm94PSIwIDAgMTAgMTAiIHJlZlg9IjkiIHJlZlk9IjUiIG1hcmtlcldpZHRoPSI3IiBtYXJrZXJIZWlnaHQ9IjciIG9yaWVudD0iYXV0by1zdGFydC1yZXZlcnNlIj48cGF0aCBkPSJNMCAwTDEwIDVMMCAxMHoiIGZpbGw9IiM1NzYwNmEiLz48L21hcmtlcj48L2RlZnM+PGxpbmUgeDE9IjI0MCIgeTE9IjEzMCIgeDI9IjQ0MCIgeTI9IjIzMCIgc3Ryb2tlPSIjYjkxYzFjIiBzdHJva2Utd2lkdGg9IjEuOCIgbWFya2VyLWVuZD0idXJsKCNhaCkiLz48bGluZSB4MT0iNTEwIiB5MT0iMTEwIiB4Mj0iNTEwIiB5Mj0iMjMwIiBzdHJva2U9IiNiOTFjMWMiIHN0cm9rZS13aWR0aD0iMS44IiBtYXJrZXItZW5kPSJ1cmwoI2FoKSIvPjxsaW5lIHgxPSIyODAiIHkxPSIyNjUiIHgyPSI0MDAiIHkyPSIyNjUiIHN0cm9rZT0iI2I5MWMxYyIgc3Ryb2tlLXdpZHRoPSIxLjgiIG1hcmtlci1lbmQ9InVybCgjYWgpIi8+PGxpbmUgeDE9Ijc0MCIgeTE9IjI2NSIgeDI9IjYyMCIgeTI9IjI2NSIgc3Ryb2tlPSIjYjkxYzFjIiBzdHJva2Utd2lkdGg9IjEuOCIgbWFya2VyLWVuZD0idXJsKCNhaCkiLz48bGluZSB4MT0iNzg3IiB5MT0iMjMwIiB4Mj0iNTczIiB5Mj0iMTEwIiBzdHJva2U9IiNjMjQxMGMiIHN0cm9rZS13aWR0aD0iMS44IiBtYXJrZXItZW5kPSJ1cmwoI2FoKSIvPjxsaW5lIHgxPSI3NDAiIHkxPSI3NSIgeDI9IjYyMCIgeTI9Ijc1IiBzdHJva2U9IiNiOTFjMWMiIHN0cm9rZS13aWR0aD0iMS44IiBtYXJrZXItZW5kPSJ1cmwoI2FoKSIvPjxsaW5lIHgxPSI3ODciIHkxPSIxMTAiIHgyPSI1NzMiIHkyPSIyMzAiIHN0cm9rZT0iI2MyNDEwYyIgc3Ryb2tlLXdpZHRoPSIxLjgiIG1hcmtlci1lbmQ9InVybCgjYWgpIi8+PGxpbmUgeDE9IjI0MCIgeTE9IjQwMCIgeDI9IjQ0MCIgeTI9IjMwMCIgc3Ryb2tlPSIjOGM5NTlmIiBzdHJva2Utd2lkdGg9IjEuOCIgbWFya2VyLWVuZD0idXJsKCNhaCkiLz48cmVjdCB4PSI0MDAiIHk9IjIzMCIgd2lkdGg9IjIyMCIgaGVpZ2h0PSI3MCIgcng9IjgiIGZpbGw9IiNlZWYyZmYiIHN0cm9rZT0iIzFkNGVkOCIgc3Ryb2tlLXdpZHRoPSIxLjUiLz48dGV4dCB4PSI1MTAuMCIgeT0iMjYxLjAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc2l6ZT0iMTQiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiMxZjIzMjgiPmRyYXdpbmdzLmNzdjwvdGV4dD48dGV4dCB4PSI1MTAuMCIgeT0iMjgwLjAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc2l6ZT0iMTIiIGZpbGw9IiM1NzYwNmEiPmRyYXdpbmdz44CA5YmN57a0IOWcluiZnzwvdGV4dD48cmVjdCB4PSI2MCIgeT0iNjAiIHdpZHRoPSIyMjAiIGhlaWdodD0iNzAiIHJ4PSI4IiBmaWxsPSIjZmZmIiBzdHJva2U9IiNjOWMyYjQiIHN0cm9rZS13aWR0aD0iMS41Ii8+PHRleHQgeD0iMTcwLjAiIHk9IjkxLjAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc2l6ZT0iMTQiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiMxZjIzMjgiPmFubm90YXRpb25zLmNzdjwvdGV4dD48dGV4dCB4PSIxNzAuMCIgeT0iMTEwLjAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc2l6ZT0iMTIiIGZpbGw9IiM1NzYwNmEiPmFubm90YXRpb25z44CA5YmN57a0IE4tPC90ZXh0PjxyZWN0IHg9IjQwMCIgeT0iNDAiIHdpZHRoPSIyMjAiIGhlaWdodD0iNzAiIHJ4PSI4IiBmaWxsPSIjZmZmIiBzdHJva2U9IiNjOWMyYjQiIHN0cm9rZS13aWR0aD0iMS41Ii8+PHRleHQgeD0iNTEwLjAiIHk9IjcxLjAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc2l6ZT0iMTQiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiMxZjIzMjgiPmVsZW1lbnRzLmNzdjwvdGV4dD48dGV4dCB4PSI1MTAuMCIgeT0iOTAuMCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1zaXplPSIxMiIgZmlsbD0iIzU3NjA2YSI+ZWxlbWVudHPjgIDliY3ntrQgRS08L3RleHQ+PHJlY3QgeD0iNjAiIHk9IjQwMCIgd2lkdGg9IjIyMCIgaGVpZ2h0PSI3MCIgcng9IjgiIGZpbGw9IiNmZmYiIHN0cm9rZT0iI2M5YzJiNCIgc3Ryb2tlLXdpZHRoPSIxLjUiLz48dGV4dCB4PSIxNzAuMCIgeT0iNDMxLjAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc2l6ZT0iMTQiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiMxZjIzMjgiPnRhc2tzLmNzdjwvdGV4dD48dGV4dCB4PSIxNzAuMCIgeT0iNDUwLjAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc2l6ZT0iMTIiIGZpbGw9IiM1NzYwNmEiPnRhc2tz44CA5YmN57a0IFQtPC90ZXh0PjxyZWN0IHg9IjYwIiB5PSIyMzAiIHdpZHRoPSIyMjAiIGhlaWdodD0iNzAiIHJ4PSI4IiBmaWxsPSIjZmZmIiBzdHJva2U9IiNjOWMyYjQiIHN0cm9rZS13aWR0aD0iMS41Ii8+PHRleHQgeD0iMTcwLjAiIHk9IjI2MS4wIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjE0IiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjMWYyMzI4Ij5jb21tZW50cy5jc3Y8L3RleHQ+PHRleHQgeD0iMTcwLjAiIHk9IjI4MC4wIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjEyIiBmaWxsPSIjNTc2MDZhIj5jb21tZW50c+OAgOWJjee2tCBDLTwvdGV4dD48cmVjdCB4PSI3NDAiIHk9IjIzMCIgd2lkdGg9IjIyMCIgaGVpZ2h0PSI3MCIgcng9IjgiIGZpbGw9IiNmZmYiIHN0cm9rZT0iI2M5YzJiNCIgc3Ryb2tlLXdpZHRoPSIxLjUiLz48dGV4dCB4PSI4NTAuMCIgeT0iMjYxLjAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc2l6ZT0iMTQiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiMxZjIzMjgiPmNoYW5nZXMuY3N2PC90ZXh0Pjx0ZXh0IHg9Ijg1MC4wIiB5PSIyODAuMCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1zaXplPSIxMiIgZmlsbD0iIzU3NjA2YSI+Y2hhbmdlc+OAgOWJjee2tCBWLTwvdGV4dD48cmVjdCB4PSI3NDAiIHk9IjQwIiB3aWR0aD0iMjIwIiBoZWlnaHQ9IjcwIiByeD0iOCIgZmlsbD0iI2ZmZiIgc3Ryb2tlPSIjYzljMmI0IiBzdHJva2Utd2lkdGg9IjEuNSIvPjx0ZXh0IHg9Ijg1MC4wIiB5PSI3MS4wIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjE0IiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjMWYyMzI4Ij5lbGVtZW50X2NhcmRzLmNzdjwvdGV4dD48dGV4dCB4PSI4NTAuMCIgeT0iOTAuMCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1zaXplPSIxMiIgZmlsbD0iIzU3NjA2YSI+Y2FyZHPjgIDliY3ntrQgSy08L3RleHQ+PHJlY3QgeD0iNzQwIiB5PSI0MDAiIHdpZHRoPSIyMjAiIGhlaWdodD0iNzAiIHJ4PSI4IiBmaWxsPSIjZmZmIiBzdHJva2U9IiNjOWMyYjQiIHN0cm9rZS13aWR0aD0iMS41Ii8+PHRleHQgeD0iODUwLjAiIHk9IjQzMS4wIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjE0IiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjMWYyMzI4Ij5udW1iZXJpbmdfcnVsZXMuY3N2PC90ZXh0Pjx0ZXh0IHg9Ijg1MC4wIiB5PSI0NTAuMCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1zaXplPSIxMiIgZmlsbD0iIzU3NjA2YSI+cnVsZXPjgIDliY3ntrQgUC08L3RleHQ+PHJlY3QgeD0iNDAwIiB5PSI0MjAiIHdpZHRoPSIyMjAiIGhlaWdodD0iNzAiIHJ4PSI4IiBmaWxsPSIjZmZmIiBzdHJva2U9IiNjOWMyYjQiIHN0cm9rZS13aWR0aD0iMS41Ii8+PHRleHQgeD0iNTEwLjAiIHk9IjQ1MS4wIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjE0IiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjMWYyMzI4Ij5zb3VyY2VzLmNzdjwvdGV4dD48dGV4dCB4PSI1MTAuMCIgeT0iNDcwLjAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc2l6ZT0iMTIiIGZpbGw9IiM1NzYwNmEiPnNvdXJjZXPjgIDliY3ntrQgUy08L3RleHQ+PGxpbmUgeDE9IjYwIiB5MT0iNTIwIiB4Mj0iMTAwIiB5Mj0iNTIwIiBzdHJva2U9IiNiOTFjMWMiIHN0cm9rZS13aWR0aD0iMi41Ii8+PHRleHQgeD0iMTA4IiB5PSI1MjUiIGZvbnQtc2l6ZT0iMTMiIGZpbGw9IiMxZjIzMjgiPuW8leeUqOS4jeWIsO+8nemYu+aTizwvdGV4dD48bGluZSB4MT0iMjEwIiB5MT0iNTIwIiB4Mj0iMjUwIiB5Mj0iNTIwIiBzdHJva2U9IiNjMjQxMGMiIHN0cm9rZS13aWR0aD0iMi41Ii8+PHRleHQgeD0iMjU4IiB5PSI1MjUiIGZvbnQtc2l6ZT0iMTMiIGZpbGw9IiMxZjIzMjgiPuW8leeUqOS4jeWIsO+8nemHjeimgTwvdGV4dD48bGluZSB4MT0iMzYwIiB5MT0iNTIwIiB4Mj0iNDAwIiB5Mj0iNTIwIiBzdHJva2U9IiM4Yzk1OWYiIHN0cm9rZS13aWR0aD0iMi41Ii8+PHRleHQgeD0iNDA4IiB5PSI1MjUiIGZvbnQtc2l6ZT0iMTMiIGZpbGw9IiMxZjIzMjgiPuW8leeUqOS4jeWIsO+8neW7uuitsDwvdGV4dD48L3N2Zz4=" alt="九張資料表的引用關係，以 drawings.csv 為中心，依阻擋、重要、建議三種顏色標示" loading="lazy"><figcaption><b>圖 4</b>資料表引用關係</figcaption></figure>
+<p class="tcap"><b>表 7</b>編碼規則</p>
+<div class="tblw"><table class="cards">
+<thead><tr><th>表</th><th>編碼</th><th>例</th></tr></thead>
+<tbody>
+<tr><td>圖面清單</td><td>圖號本身</td><td>A1-01</td></tr>
+<tr><td>標註</td><td>N-圖號-流水號</td><td>N-A1-01-012</td></tr>
+<tr><td>構件</td><td>E-圖號-三位數（腳本產生）；人工加的用 M01 起</td><td>E-A1-01-003、E-A1-01-M01</td></tr>
+<tr><td>工作、意見、比對、資料卡、規則、來源</td><td>T-、C-、V-、K-、P-、S-</td><td>T-02、C-01、V-A1-01-AB-006</td></tr>
+</tbody></table></div>
+<p>CSV 一律 UTF-8 含 BOM，用 Excel 直接開中文不亂碼。多值欄位用「|」分隔。</p>
+
+<h2 id="s8"><span class="n">8</span>輔助腳本</h2>
+<p>全部在 <code>scripts/</code>，只用 Python 標準函式庫。成功結束碼 0；有阻擋或輸入錯誤結束碼 1，並印出中文說明。</p>
+<p class="tcap"><b>表 8</b>腳本一覽</p>
+<div class="tblw"><table class="cards">
+<thead><tr><th>腳本</th><th>指令</th><th>產出</th></tr></thead>
+<tbody>
+<tr><td>init_project.py</td><td><code>init_project.py &lt;資料夾&gt; --name 案名</code></td><td>專案骨架</td></tr>
+<tr><td>dxf_extract.py</td><td><code>dxf_extract.py &lt;專案&gt; &lt;檔.dxf&gt; --drawing 圖號 [--title --revision --scale]</code></td><td>圖面清單、標註、圖層統計</td></tr>
+<tr><td>classify_elements.py</td><td><code>classify_elements.py &lt;專案&gt; &lt;檔.dxf&gt; --drawing 圖號</code>；<code>--summary</code></td><td>構件表、數量統計</td></tr>
+<tr><td>compare_dxf.py</td><td><code>compare_dxf.py &lt;專案&gt; &lt;舊.dxf&gt; &lt;新.dxf&gt; --drawing 圖號 --from A --to B</code></td><td>差異表、變更摘要</td></tr>
+<tr><td>review_markup.py</td><td><code>review_markup.py &lt;專案&gt; --drawing 圖號</code></td><td>雲形標註 DXF</td></tr>
+<tr><td>check_numbering.py</td><td><code>check_numbering.py &lt;專案&gt;</code></td><td>圖號異常清單</td></tr>
+<tr><td>make_cards.py</td><td><code>make_cards.py &lt;專案&gt;</code></td><td>構件資料卡草稿</td></tr>
+<tr><td>search.py</td><td><code>search.py &lt;專案&gt; 關鍵字… [--approved-only] [--log]</code></td><td>檢索結果、檢索紀錄</td></tr>
+<tr><td>build_spec.py</td><td><code>build_spec.py &lt;專案&gt; [--only-approved]</code></td><td>設計說明書、待補清單</td></tr>
+<tr><td>status_report.py</td><td><code>status_report.py &lt;專案&gt; [--today 日期]</code></td><td>工作、意見、變更統計與閘門判定</td></tr>
+<tr><td>deck_outline.py</td><td><code>deck_outline.py &lt;專案&gt; --owner 負責人</code></td><td>簡報大綱</td></tr>
+<tr><td>check_project.py</td><td><code>check_project.py &lt;專案&gt;</code></td><td>一致性檢查</td></tr>
+<tr><td>mark_stale.py</td><td><code>mark_stale.py &lt;專案&gt; &lt;階段&gt; [--dry-run]</code></td><td>標記需重做的下游</td></tr>
+</tbody></table></div>
+<p>圖層對照表在 <code>shared/layer_map.csv</code>，同時收 AIA 圖層（A-WALL、S-COLS…）與中文圖層（牆、柱、門窗…）。事務所有自己的圖層時，照格式加一列即可。</p>
+
+<h2 id="s9"><span class="n">9</span>檢查分級</h2>
+<p class="tcap"><b>表 9</b>三級問題</p>
+<div class="tblw"><table class="cards">
+<thead><tr><th>等級</th><th>意義</th><th>例</th></tr></thead>
+<tbody>
+<tr><td>阻擋</td><td>不可進下一階段</td><td>圖面缺版次；審查意見的圖號不在清單；構件類別不在六類內；重號</td></tr>
+<tr><td>重要</td><td>交付前要處理</td><td>比對差異未複核；阻擋級意見未關閉；資料卡與構件表不一致；缺號</td></tr>
+<tr><td>建議</td><td>可改可不改</td><td>資料卡待確認；資料來源未標核定；處理人與複核人同一人</td></tr>
+</tbody></table></div>
+<figure><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAwIDI1NyIgd2lkdGg9IjEwMDAiIGhlaWdodD0iMjU3IiBmb250LWZhbWlseT0iJ05vdG8gU2FucyBUQycsJ01pY3Jvc29mdCBKaGVuZ0hlaScsJ1BpbmdGYW5nIFRDJywnSGVpdGkgVEMnLHNhbnMtc2VyaWYiPjxyZWN0IHdpZHRoPSIxMDAwIiBoZWlnaHQ9IjI1NyIgcng9IjEwIiBmaWxsPSIjMWUxZTFlIi8+PHJlY3Qgd2lkdGg9IjEwMDAiIGhlaWdodD0iMzQiIHJ4PSIxMCIgZmlsbD0iIzJkMmQyZCIvPjxyZWN0IHk9IjI0IiB3aWR0aD0iMTAwMCIgaGVpZ2h0PSIxMCIgZmlsbD0iIzJkMmQyZCIvPjxjaXJjbGUgY3g9IjIwIiBjeT0iMTciIHI9IjYiIGZpbGw9IiNmZjVmNTciLz48Y2lyY2xlIGN4PSI0MCIgY3k9IjE3IiByPSI2IiBmaWxsPSIjZmViYzJlIi8+PGNpcmNsZSBjeD0iNjAiIGN5PSIxNyIgcj0iNiIgZmlsbD0iIzI4Yzg0MCIvPjx0ZXh0IHg9IjUwMC4wIiB5PSIyMiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1zaXplPSIxMyIgZmlsbD0iI2JiYiI+cHl0aG9uMyBzY3JpcHRzL2NoZWNrX3Byb2plY3QucHkgZXhhbXBsZXMvc2FtcGxlLWhvdXNl77yIQiDniYjmr5TlsI3lvozjgIHopIfmoLjliY3vvIk8L3RleHQ+PHRleHQgeD0iMTgiIHk9IjU4IiBmb250LWZhbWlseT0iJ0Nhc2NhZGlhIE1vbm8nLCdDb25zb2xhcycsJ05vdG8gU2FucyBNb25vIENKSyBUQycsJ01lbmxvJyxtb25vc3BhY2UiIGZvbnQtc2l6ZT0iMTQiIGZpbGw9IiM3ZWU3ODciIHhtbDpzcGFjZT0icHJlc2VydmUiPiQgcHl0aG9uMyBzY3JpcHRzL2NoZWNrX3Byb2plY3QucHkgZXhhbXBsZXMvc2FtcGxlLWhvdXNlPC90ZXh0Pjx0ZXh0IHg9IjE4IiB5PSI3OSIgZm9udC1mYW1pbHk9IidDYXNjYWRpYSBNb25vJywnQ29uc29sYXMnLCdOb3RvIFNhbnMgTW9ubyBDSksgVEMnLCdNZW5sbycsbW9ub3NwYWNlIiBmb250LXNpemU9IjE0IiBmaWxsPSIjZmY3YjcyIiB4bWw6c3BhY2U9InByZXNlcnZlIj5b6Zi75pOLXSByZXZpZXcgIDA0X3Jldmlldy9jb21tZW50cy5jc3YgQy0wMiDnmoQgZHJhd2luZ19pZD1TMS0wMSDlnKggZHJhd2luZ3Mg5om+5LiN5YiwPC90ZXh0Pjx0ZXh0IHg9IjE4IiB5PSIxMDAiIGZvbnQtZmFtaWx5PSInQ2FzY2FkaWEgTW9ubycsJ0NvbnNvbGFzJywnTm90byBTYW5zIE1vbm8gQ0pLIFRDJywnTWVubG8nLG1vbm9zcGFjZSIgZm9udC1zaXplPSIxNCIgZmlsbD0iI2ZmYTY1NyIgeG1sOnNwYWNlPSJwcmVzZXJ2ZSI+W+mHjeimgV0gZXh0cmFjdCAgMDFfZXh0cmFjdC9kcmF3aW5ncy5jc3Yg57eo56K86YeN6KSH77yaQTEtMDPvvIjnrKwgNOOAgTUg5YiX77yJPC90ZXh0Pjx0ZXh0IHg9IjE4IiB5PSIxMjEiIGZvbnQtZmFtaWx5PSInQ2FzY2FkaWEgTW9ubycsJ0NvbnNvbGFzJywnTm90byBTYW5zIE1vbm8gQ0pLIFRDJywnTWVubG8nLG1vbm9zcGFjZSIgZm9udC1zaXplPSIxNCIgZmlsbD0iI2ZmYTY1NyIgeG1sOnNwYWNlPSJwcmVzZXJ2ZSI+W+mHjeimgV0gcmV2aWV3ICDlr6nmn6XmhI/oposgQy0wMSDngrrpmLvmk4vntJrvvIzlsJrmnKropIfmoLjpl5zplok8L3RleHQ+PHRleHQgeD0iMTgiIHk9IjE0MiIgZm9udC1mYW1pbHk9IidDYXNjYWRpYSBNb25vJywnQ29uc29sYXMnLCdOb3RvIFNhbnMgTW9ubyBDSksgVEMnLCdNZW5sbycsbW9ub3NwYWNlIiBmb250LXNpemU9IjE0IiBmaWxsPSIjZmZhNjU3IiB4bWw6c3BhY2U9InByZXNlcnZlIj5b6YeN6KaBXSBjb21wYXJlICDorormm7QgVi1BMS0wMS1BQi0wMDEg5bCa5pyq5Lq65bel6KSH5qC4PC90ZXh0Pjx0ZXh0IHg9IjE4IiB5PSIxNjMiIGZvbnQtZmFtaWx5PSInQ2FzY2FkaWEgTW9ubycsJ0NvbnNvbGFzJywnTm90byBTYW5zIE1vbm8gQ0pLIFRDJywnTWVubG8nLG1vbm9zcGFjZSIgZm9udC1zaXplPSIxNCIgZmlsbD0iI2ZmYTY1NyIgeG1sOnNwYWNlPSJwcmVzZXJ2ZSI+W+mHjeimgV0gY29tcGFyZSAg6K6K5pu0IFYtQTEtMDEtQUItMDAxIOeahOaWsOeJiOasoSBCIOavlOWclumdoua4heWWrueahCBBIOmChOaWsDwvdGV4dD48dGV4dCB4PSIxOCIgeT0iMTg0IiBmb250LWZhbWlseT0iJ0Nhc2NhZGlhIE1vbm8nLCdDb25zb2xhcycsJ05vdG8gU2FucyBNb25vIENKSyBUQycsJ01lbmxvJyxtb25vc3BhY2UiIGZvbnQtc2l6ZT0iMTQiIGZpbGw9IiNlNmU2ZTYiIHhtbDpzcGFjZT0icHJlc2VydmUiPiAgIOKApu+8iFYtQTEtMDEtQUItMDAy772eMDA2IOWQjOaoo+WQhOWFqeaine+8jOWFsSAxMCDmop3vvIk8L3RleHQ+PHRleHQgeD0iMTgiIHk9IjIwNSIgZm9udC1mYW1pbHk9IidDYXNjYWRpYSBNb25vJywnQ29uc29sYXMnLCdOb3RvIFNhbnMgTW9ubyBDSksgVEMnLCdNZW5sbycsbW9ub3NwYWNlIiBmb250LXNpemU9IjE0IiBmaWxsPSIjYTVhNWE1IiB4bWw6c3BhY2U9InByZXNlcnZlIj5b5bu66K2wXSB0YXNrcyAgMDNfdGFza3MvdGFza3MuY3N2IFQtMDIg55qEIGRyYXdpbmdfaWQ9UzEtMDEg5ZyoIGRyYXdpbmdzIOaJvuS4jeWIsDwvdGV4dD48dGV4dCB4PSIxOCIgeT0iMjI2IiBmb250LWZhbWlseT0iJ0Nhc2NhZGlhIE1vbm8nLCdDb25zb2xhcycsJ05vdG8gU2FucyBNb25vIENKSyBUQycsJ01lbmxvJyxtb25vc3BhY2UiIGZvbnQtc2l6ZT0iMTQiIGZpbGw9IiM3OWMwZmYiIHhtbDpzcGFjZT0icHJlc2VydmUiPue1kOaenO+8mumYu+aTiyAx44CB6YeN6KaBIDE044CB5bu66K2wIDE8L3RleHQ+PC9zdmc+" alt="終端機畫面：比對後複核前，檢查出阻擋 1、重要 14、建議 1" loading="lazy"><figcaption><b>圖 5</b>複核前的檢查結果（示範案第 5 階段）</figcaption></figure>
+
+<h2 id="s10"><span class="n">10</span>變更影響查詢</h2>
+<p>選一個你要修改的階段，下方會標出需要重做的下游。實際操作時由 <code>mark_stale.py --dry-run</code> 列出，經同意才標記。</p>
+<div class="impact" id="impact"></div>
+<p class="impactmsg" id="impactmsg">尚未選擇。</p>
+
+<h2 id="s11"><span class="n">11</span>常見問題</h2>
+<details><summary>只有 DWG，沒有 DXF 怎麼辦？</summary><div>有 AutoCAD 時可經 autocad MCP（COM 引擎，需 Windows）直接讀。沒有時，在 AutoCAD、中望、浩辰中用 SAVEAS 存成 DXF，或用 ODA File Converter 批次轉檔。</div></details>
+<details><summary>統計出來的柱尺寸很奇怪（例如 4300×600）？</summary><div>多半是柱圖層裡混了其他線條，或柱畫成不封閉的線。先看 01_extract/layers_&lt;圖號&gt;.csv 的圖元數，再到 CAD 檢查該圖層。</div></details>
+<details><summary>事務所的圖層是中文或自訂代碼？</summary><div>在 shared/layer_map.csv 加一列：pattern（正規式）、category（六類之一或「註記」）、discipline。由上而下第一個符合者為準。</div></details>
+<details><summary>比對結果有很多「修改」，其實只是重畫？</summary><div>把 --tol 放寬到 5 mm；仍是誤判的列在複核時刪除，並在摘要註明。</div></details>
+<details><summary>資料卡為什麼不幫我填常用尺寸？</summary><div>資料卡只收有依據的資料。PRACTICE_TW.md 的經驗值只用來提醒你檢查，不拿來填空白；空白一律標「待確認」。</div></details>
+<details><summary>網頁版做到一半，下次怎麼接？</summary><div>每段結束時下載專案 zip，下次上傳並說「接續這個專案」。</div></details>
+
+<h2 id="s12"><span class="n">12</span>設計軟體接入（MCP）</h2>
+<h3 id="s12-1"><span class="n">12.1</span>MCP 是什麼</h3>
+<p><b class="t">MCP</b>（Model Context Protocol）是 AI 呼叫外部軟體工具的標準介面。CAD 軟體裝了 MCP 伺服器後，Claude 可以直接查詢開著的圖面：圖層、圖元、文字、尺寸。本外掛只把 MCP 當成讀取端，讀到的資料一律轉成專案表格再檢查。</p>
+<figure><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMTkwIDQwMCIgd2lkdGg9IjExOTAiIGhlaWdodD0iNDAwIiBmb250LWZhbWlseT0iJ05vdG8gU2FucyBUQycsJ01pY3Jvc29mdCBKaGVuZ0hlaScsJ1BpbmdGYW5nIFRDJywnSGVpdGkgVEMnLHNhbnMtc2VyaWYiPjxyZWN0IHdpZHRoPSIxMTkwIiBoZWlnaHQ9IjQwMCIgZmlsbD0iI2ZiZjhmMiIvPjxkZWZzPjxtYXJrZXIgaWQ9ImFoIiB2aWV3Qm94PSIwIDAgMTAgMTAiIHJlZlg9IjkiIHJlZlk9IjUiIG1hcmtlcldpZHRoPSI3IiBtYXJrZXJIZWlnaHQ9IjciIG9yaWVudD0iYXV0by1zdGFydC1yZXZlcnNlIj48cGF0aCBkPSJNMCAwTDEwIDVMMCAxMHoiIGZpbGw9IiM1NzYwNmEiLz48L21hcmtlcj48L2RlZnM+PHJlY3QgeD0iMzAiIHk9IjE1MCIgd2lkdGg9IjIwMCIgaGVpZ2h0PSI4MCIgcng9IjgiIGZpbGw9IiNlZWYyZmYiIHN0cm9rZT0iIzFkNGVkOCIgc3Ryb2tlLXdpZHRoPSIxLjUiLz48dGV4dCB4PSIxMzAuMCIgeT0iMTg2LjAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc2l6ZT0iMTUiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiMxZjIzMjgiPkNsYXVkZSBDb2Rl77yPQ29kZXg8L3RleHQ+PHRleHQgeD0iMTMwLjAiIHk9IjIwNS4wIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjEyIiBmaWxsPSIjNTc2MDZhIj5HZW1pbmkgQ0xJ77yI5pys5qmf77yJPC90ZXh0PjxyZWN0IHg9IjMwMCIgeT0iNDAiIHdpZHRoPSIyNjAiIGhlaWdodD0iODAiIHJ4PSI4IiBmaWxsPSIjZmZmIiBzdHJva2U9IiNjOWMyYjQiIHN0cm9rZS13aWR0aD0iMS41Ii8+PHRleHQgeD0iNDMwLjAiIHk9Ijc2LjAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc2l6ZT0iMTUiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiMxZjIzMjgiPmF1dG9jYWQgTUNQPC90ZXh0Pjx0ZXh0IHg9IjQzMC4wIiB5PSI5NS4wIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjEyIiBmaWxsPSIjNTc2MDZhIj5hdXRvY2FkLW1jcC1wcm8gMS44LjHvvZzlj6roroA8L3RleHQ+PHJlY3QgeD0iMzAwIiB5PSIxNTAiIHdpZHRoPSIyNjAiIGhlaWdodD0iODAiIHJ4PSI4IiBmaWxsPSIjZmZmIiBzdHJva2U9IiNjOWMyYjQiIHN0cm9rZS13aWR0aD0iMS41Ii8+PHRleHQgeD0iNDMwLjAiIHk9IjE4Ni4wIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjE1IiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjMWYyMzI4Ij5hcmNoaWNhZCBNQ1A8L3RleHQ+PHRleHQgeD0iNDMwLjAiIHk9IjIwNS4wIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjEyIiBmaWxsPSIjNTc2MDZhIj50YXBpci1hcmNoaWNhZC1tY3AgMC43LjM8L3RleHQ+PHJlY3QgeD0iMzAwIiB5PSIyNjAiIHdpZHRoPSIyNjAiIGhlaWdodD0iODAiIHJ4PSI4IiBmaWxsPSIjZmZmN2VkIiBzdHJva2U9IiNjMjQxMGMiIHN0cm9rZS13aWR0aD0iMS41Ii8+PHRleHQgeD0iNDMwLjAiIHk9IjI5Ni4wIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjE1IiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjMWYyMzI4Ij5EWEbvvI9JRkPvvI9DU1Yg5Lqk5o+b5qqUPC90ZXh0Pjx0ZXh0IHg9IjQzMC4wIiB5PSIzMTUuMCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1zaXplPSIxMiIgZmlsbD0iIzU3NjA2YSI+5LiN6Z2gIE1DUCDkuZ/og73kuqTku5g8L3RleHQ+PHJlY3QgeD0iNjQwIiB5PSIyMCIgd2lkdGg9IjI0MCIgaGVpZ2h0PSI2MCIgcng9IjgiIGZpbGw9IiNmMGZkZjQiIHN0cm9rZT0iI2M5YzJiNCIgc3Ryb2tlLXdpZHRoPSIxLjUiLz48dGV4dCB4PSI3NjAuMCIgeT0iNTUuMCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1zaXplPSIxNSIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iIzFmMjMyOCI+QXV0b0NBRO+8iENPTe+8jFdpbmRvd3PvvIk8L3RleHQ+PHJlY3QgeD0iNjQwIiB5PSI5NSIgd2lkdGg9IjI0MCIgaGVpZ2h0PSI2MCIgcng9IjgiIGZpbGw9IiNmMGZkZjQiIHN0cm9rZT0iI2M5YzJiNCIgc3Ryb2tlLXdpZHRoPSIxLjUiLz48dGV4dCB4PSI3NjAuMCIgeT0iMTMwLjAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc2l6ZT0iMTUiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiMxZjIzMjgiPmV6ZHhm77yI5LiN6ZyAIEF1dG9DQUTvvIk8L3RleHQ+PHJlY3QgeD0iNjQwIiB5PSIxNjAiIHdpZHRoPSIyNDAiIGhlaWdodD0iNjAiIHJ4PSI4IiBmaWxsPSIjZjBmZGY0IiBzdHJva2U9IiNjOWMyYjQiIHN0cm9rZS13aWR0aD0iMS41Ii8+PHRleHQgeD0iNzYwLjAiIHk9IjE5NS4wIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjE1IiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjMWYyMzI4Ij5BcmNoaWNhZO+8i1RhcGlyIOWinuebiumbhjwvdGV4dD48cmVjdCB4PSI2NDAiIHk9IjI3MCIgd2lkdGg9IjI0MCIgaGVpZ2h0PSI2MCIgcng9IjgiIGZpbGw9IiNmMGZkZjQiIHN0cm9rZT0iI2M5YzJiNCIgc3Ryb2tlLXdpZHRoPSIxLjUiLz48dGV4dCB4PSI3NjAuMCIgeT0iMzA1LjAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc2l6ZT0iMTUiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiMxZjIzMjgiPnNjcmlwdHMvKi5wee+8iOaomea6luWHveW8j+W6q++8iTwvdGV4dD48cmVjdCB4PSI5NjAiIHk9IjE0MCIgd2lkdGg9IjIwMCIgaGVpZ2h0PSIxMDAiIHJ4PSI4IiBmaWxsPSIjZmZmN2VkIiBzdHJva2U9IiNjMjQxMGMiIHN0cm9rZS13aWR0aD0iMS41Ii8+PHRleHQgeD0iMTA2MC4wIiB5PSIxODYuMCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1zaXplPSIxNSIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iIzFmMjMyOCI+57Wx5LiA5bCI5qGI5qih5Z6LPC90ZXh0Pjx0ZXh0IHg9IjEwNjAuMCIgeT0iMjA1LjAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc2l6ZT0iMTIiIGZpbGw9IiM1NzYwNmEiPnByb2plY3QuanNvbu+8i0NTVjwvdGV4dD48bGluZSB4MT0iMjMwIiB5MT0iMTkwIiB4Mj0iMjk2IiB5Mj0iODAiIHN0cm9rZT0iIzU3NjA2YSIgc3Ryb2tlLXdpZHRoPSIxLjYiIG1hcmtlci1lbmQ9InVybCgjYWgpIi8+PGxpbmUgeDE9IjIzMCIgeTE9IjE5MCIgeDI9IjI5NiIgeTI9IjE5MCIgc3Ryb2tlPSIjNTc2MDZhIiBzdHJva2Utd2lkdGg9IjEuNiIgbWFya2VyLWVuZD0idXJsKCNhaCkiLz48bGluZSB4MT0iMjMwIiB5MT0iMTkwIiB4Mj0iMjk2IiB5Mj0iMzAwIiBzdHJva2U9IiM1NzYwNmEiIHN0cm9rZS13aWR0aD0iMS42IiBtYXJrZXItZW5kPSJ1cmwoI2FoKSIvPjxsaW5lIHgxPSI1NjAiIHkxPSI3MCIgeDI9IjYzNiIgeTI9IjUwIiBzdHJva2U9IiM1NzYwNmEiIHN0cm9rZS13aWR0aD0iMS42IiBtYXJrZXItZW5kPSJ1cmwoI2FoKSIvPjxsaW5lIHgxPSI1NjAiIHkxPSI5MCIgeDI9IjYzNiIgeTI9IjEyNSIgc3Ryb2tlPSIjNTc2MDZhIiBzdHJva2Utd2lkdGg9IjEuNiIgbWFya2VyLWVuZD0idXJsKCNhaCkiLz48bGluZSB4MT0iNTYwIiB5MT0iMTkwIiB4Mj0iNjM2IiB5Mj0iMTkwIiBzdHJva2U9IiM1NzYwNmEiIHN0cm9rZS13aWR0aD0iMS42IiBtYXJrZXItZW5kPSJ1cmwoI2FoKSIvPjxsaW5lIHgxPSI1NjAiIHkxPSIzMDAiIHgyPSI2MzYiIHkyPSIzMDAiIHN0cm9rZT0iIzU3NjA2YSIgc3Ryb2tlLXdpZHRoPSIxLjYiIG1hcmtlci1lbmQ9InVybCgjYWgpIi8+PGxpbmUgeDE9Ijg4MCIgeTE9IjUwIiB4Mj0iOTU2IiB5Mj0iMTkwIiBzdHJva2U9IiM1NzYwNmEiIHN0cm9rZS13aWR0aD0iMS42IiBzdHJva2UtZGFzaGFycmF5PSI1IDQiIG1hcmtlci1lbmQ9InVybCgjYWgpIi8+PGxpbmUgeDE9Ijg4MCIgeTE9IjEyNSIgeDI9Ijk1NiIgeTI9IjE5MCIgc3Ryb2tlPSIjNTc2MDZhIiBzdHJva2Utd2lkdGg9IjEuNiIgc3Ryb2tlLWRhc2hhcnJheT0iNSA0IiBtYXJrZXItZW5kPSJ1cmwoI2FoKSIvPjxsaW5lIHgxPSI4ODAiIHkxPSIxOTAiIHgyPSI5NTYiIHkyPSIxOTAiIHN0cm9rZT0iIzU3NjA2YSIgc3Ryb2tlLXdpZHRoPSIxLjYiIHN0cm9rZS1kYXNoYXJyYXk9IjUgNCIgbWFya2VyLWVuZD0idXJsKCNhaCkiLz48bGluZSB4MT0iODgwIiB5MT0iMzAwIiB4Mj0iOTU2IiB5Mj0iMTkwIiBzdHJva2U9IiM1NzYwNmEiIHN0cm9rZS13aWR0aD0iMS42IiBzdHJva2UtZGFzaGFycmF5PSI1IDQiIG1hcmtlci1lbmQ9InVybCgjYWgpIi8+PHRleHQgeD0iMzAiIHk9IjM4MCIgZm9udC1zaXplPSIxMyIgZmlsbD0iIzU3NjA2YSI+5a+m57ea77ya5ZG85Y+r77yb6Jmb57ea77ya6K6A5Yiw55qE6LOH5paZ6L2J5oiQ6KGo5qC844CC5a+r5YWl5Y+q5a+r5paw5qqU77yM5pS55pei5pyJ5ZyW6aCI5L2/55So6ICF5ZCM5oSP5Lim5Zue6K6A6amX6K2J44CCUmV2aXTjgIFTa2V0Y2hVcOOAgVJoaW5vIOioreWumuWcqCBzaGFyZWQvbWNwLW9wdGlvbmFsLmpzb27jgII8L3RleHQ+PC9zdmc+" alt="MCP 架構：Claude Code 經 autocad MCP、archicad MCP 或交換檔讀取資料，轉成統一專案模型" loading="lazy"><figcaption><b>圖 6</b>軟體接入架構</figcaption></figure>
+<h3 id="s12-2"><span class="n">12.2</span>台灣建築師事務所常用軟體</h3>
+<p class="tcap"><b>表 10</b>軟體與 MCP 現況（2026 年 12 月查）</p>
+<div class="tblw"><table class="cards">
+<thead><tr><th>軟體</th><th>MCP 現況</th><th>本外掛的接法</th></tr></thead>
+<tbody>
+<tr><td>AutoCAD、AutoCAD LT</td><td>原廠 AutoCAD and Civil 3D MCP server 為技術預覽，搭配 Autodesk Assistant；社群 autocad-mcp-pro 1.8.1（MIT）有 COM 與 ezdxf 兩種引擎</td><td>預設接入 autocad-mcp-pro，只讀；沒裝 AutoCAD 時用 ezdxf 讀 DXF</td></tr>
+<tr><td>中望 ZWCAD、浩辰 GstarCAD、BricsCAD</td><td>未查到原廠 MCP</td><td>DXF 交換</td></tr>
+<tr><td>Archicad</td><td>社群 tapir-archicad-mcp 0.7.3（MIT，需 Tapir 增益集）</td><td>預設接入，只讀查詢元素與屬性</td></tr>
+<tr><td>Revit</td><td>原廠 Revit Public MCP Server（Revit 2027 增益集，技術預覽）</td><td>選用，設定範例在 shared/mcp-optional.json</td></tr>
+<tr><td>SketchUp、Rhino</td><td>社群 sketchup-mcp2 0.5.0、rhinomcp 0.5.2</td><td>選用</td></tr>
+</tbody></table></div>
+<div class="note"><b class="k">注意</b>　MCP 伺服器版本與授權變動很快。社群伺服器不是原廠產品，接入前請看專案頁面；本外掛在設定檔固定版本號，升級前先用示範案測試。</div>
+<h3 id="s12-3"><span class="n">12.3</span>十條原則</h3>
+<ol>
+<li>統一專案模型是唯一資料來源，CAD 裡改的東西要回寫表格才算數。</li>
+<li>先有交換檔再談 MCP，每個技能都能只靠 DXF 完成。</li>
+<li>編碼貫穿所有軟體；對不到的物件列為「未對應」，不自行指派。</li>
+<li>單位、基準點一致，比對前先檢查。</li>
+<li><b class="k">讀寫分級，預設只讀</b>；寫入只寫新檔，改既有檔要你同意並先備份。</li>
+<li>官方優先、固定版本。</li>
+<li>最小權限：能執行任意指令的工具（system_run_command、system_run_lisp、execute_script、eval_ruby）預設關閉。</li>
+<li>寫入後回讀驗證。</li>
+<li>授權與成本事先講。</li>
+<li>依平台選擇接入方式：網頁版只能用交換檔。</li>
+</ol>
+<h3 id="s12-4"><span class="n">12.4</span>設定與測試</h3>
+<p>外掛的 <code>.mcp.json</code> 已設好兩個伺服器，Gemini CLI 的 <code>gemini-extension.json</code> 內容相同：</p>
+<pre>autocad   uvx --from autocad-mcp-pro==1.8.1 autocad-mcp
+          READ_ONLY=true、TOOL_DENYLIST=system_run_command,system_run_lisp、AUTOCAD_MCP_BACKEND=auto
+archicad  uvx --from tapir-archicad-mcp==0.7.3 archicad-server</pre>
+<ol class="steps">
+<li>安裝 uv，重新開啟 Claude Code。</li>
+<li>輸入 <code>/mcp</code>，autocad、archicad 應顯示為已連線（archicad 需要 Archicad 開著並裝好 Tapir 增益集）。</li>
+<li>說「用 autocad MCP 開啟 examples/sample-house/00_cad/A1-01_B.dxf，列出圖層與圖元數」，應回報 11 個圖層、65 個圖元，與 dxf_extract.py 的結果相同。</li>
+</ol>
+<div class="note"><b class="k">注意</b>　開發環境沒有 AutoCAD 與 Archicad，兩個 MCP 伺服器都還沒在實際軟體中連線測試過。請在自己的電腦照上面三步測試；有錯誤訊息請回報。</div>
+<h3 id="s12-5"><span class="n">12.5</span>無法連線時</h3>
+<p>伺服器沒回應、版本不符或在網頁版時，改走交換檔：請 CAD 另存 DXF，用 dxf_extract.py、classify_elements.py、compare_dxf.py 處理。技能會明說改走交換檔，不會假裝已讀到圖。</p>
+<h3 id="s12-6"><span class="n">12.6</span>說明書的安裝與離線閱讀</h3>
+<p>本說明書可以安裝成 App 離線閱讀。Chrome、Edge：點頁首或封面的「安裝到裝置」。iPhone、iPad 的 Safari：點分享按鈕，選「加入主畫面」。安裝後沒有網路也能開啟；有新版時連上網路重新整理即更新。</p>
+
+<h2 id="sA"><span class="n">A</span>附錄 A　示範案例全流程模擬</h2>
+<h3 id="sA-1"><span class="n">A.1</span>案例概要</h3>
+<p>虛構案例：示範三層 RC 住宅新建工程，台中市（虛擬地號），基地 160 m²，總樓地板 288 m²，業主與事務所皆為虛構。一層平面 12,000 × 8,000 mm，九支 600×600 柱。設計過程中業主審查提出主臥門與衣櫃衝突、北側主臥採光不足，產生 B 版圖。以下數字全部來自 <code>bash examples/run_sample.sh</code> 的實際輸出。</p>
+<h3 id="sA-2"><span class="n">A.2</span>流程總覽</h3>
+<p class="tcap"><b>表 A-1</b>十個階段的執行紀錄</p>
+<div class="tblw"><table class="cards">
+<thead><tr><th>階段</th><th>使用者說的話</th><th>產出</th><th>閘門</th></tr></thead>
+<tbody>
+<tr><td>1 擷取</td><td>讀 A1-01 一層平面圖 A 版</td><td>標註 16 筆（軸線編號 6、空間名稱 5、尺寸 4、標註 1），圖層 11</td><td>補圖名、版次、比例後通過</td></tr>
+<tr><td>2 分類</td><td>統計構件</td><td>10 種構件：牆 59.6 m、門窗 7 樘、柱 9 支、梁 52.8 m、樓板 96 m²、樓梯 1 座</td><td>通過</td></tr>
+<tr><td>3 工作</td><td>排設計工作</td><td>7 項工作，林建築師確認</td><td>通過</td></tr>
+<tr><td>4 審查</td><td>整理業主審查意見</td><td>4 則意見，雲形標註 2 處</td><td>阻擋級 C-01 未關閉，暫不通過</td></tr>
+<tr><td>5 比對</td><td>B 版改了什麼</td><td>新增 1、刪除 2、修改 3</td><td>複核後通過；意見全部關閉</td></tr>
+<tr><td>6 資料卡</td><td>建構件資料卡</td><td>11 張，4 張尺寸待確認</td><td>通過（待確認已標示）</td></tr>
+<tr><td>7 圖號</td><td>檢查圖號</td><td>第一次擋下 A1-03 重號、A1-04 缺號</td><td>修正後通過</td></tr>
+<tr><td>8 說明書</td><td>寫設計說明書</td><td>圖面 5 張、構件 6 組、材質 7 種，待補 5 項</td><td>通過</td></tr>
+<tr><td>9 檢索</td><td>主臥在哪裡出現過</td><td>「主臥」8 筆、「混凝土」4 筆</td><td>通過</td></tr>
+<tr><td>10 簡報</td><td>準備業主簡報</td><td>大綱 7 頁</td><td>通過</td></tr>
+</tbody></table></div>
+<h3 id="sA-3"><span class="n">A.3</span>審查意見與雲形標註</h3>
+<p>四則意見中，C-01（主臥門與衣櫃衝突）為阻擋級、C-04（北側採光不足）為建議級，兩則都有座標，review_markup.py 畫出兩個雲形框；C-02、C-03 分屬結構圖與剖面圖。</p>
+<figure><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5MDAgNDkwIiB3aWR0aD0iOTAwIiBoZWlnaHQ9IjQ5MCIgZm9udC1mYW1pbHk9IidOb3RvIFNhbnMgVEMnLCdNaWNyb3NvZnQgSmhlbmdIZWknLCdQaW5nRmFuZyBUQycsJ0hlaXRpIFRDJyxzYW5zLXNlcmlmIj48cmVjdCB3aWR0aD0iOTAwIiBoZWlnaHQ9IjQ5MCIgZmlsbD0iI2ZmZmZmZiIvPjxwb2x5Z29uIHBvaW50cz0iMTEwLjAsNDIwLjAgNjE0LjAsNDIwLjAgNjE0LjAsODQuMCAxMTAuMCw4NC4wIiBmaWxsPSIjZjNmNGY2IiBzdHJva2U9IiNlNWU3ZWIiIHN0cm9rZS13aWR0aD0iMC45Ii8+PHBvbHlnb24gcG9pbnRzPSIxMDUuOCw0MjQuMiA2MTguMiw0MjQuMiA2MTguMiw3OS44IDEwNS44LDc5LjgiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzFmMjMyOCIgc3Ryb2tlLXdpZHRoPSIxLjQiLz48cG9seWdvbiBwb2ludHM9IjExNC4yLDQxNS44IDYwOS44LDQxNS44IDYwOS44LDg4LjIgMTE0LjIsODguMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMWYyMzI4IiBzdHJva2Utd2lkdGg9IjEuNCIvPjxsaW5lIHgxPSIzNTkuNSIgeTE9IjQxNS44IiB4Mj0iMzU5LjUiIHkyPSI4OC4yIiBzdHJva2U9IiMxZjIzMjgiIHN0cm9rZS13aWR0aD0iMS40Ii8+PGxpbmUgeDE9IjM2NC41IiB5MT0iNDE1LjgiIHgyPSIzNjQuNSIgeTI9Ijg4LjIiIHN0cm9rZT0iIzFmMjMyOCIgc3Ryb2tlLXdpZHRoPSIxLjQiLz48bGluZSB4MT0iMTE0LjIiIHkxPSIyNTQuNSIgeDI9IjM2Mi4wIiB5Mj0iMjU0LjUiIHN0cm9rZT0iIzFmMjMyOCIgc3Ryb2tlLXdpZHRoPSIxLjQiLz48bGluZSB4MT0iMTE0LjIiIHkxPSIyNDkuNSIgeDI9IjM2Mi4wIiB5Mj0iMjQ5LjUiIHN0cm9rZT0iIzFmMjMyOCIgc3Ryb2tlLXdpZHRoPSIxLjQiLz48bGluZSB4MT0iMzYyLjAiIHkxPSIyNTQuNSIgeDI9IjQ4OC4wIiB5Mj0iMjU0LjUiIHN0cm9rZT0iIzFmMjMyOCIgc3Ryb2tlLXdpZHRoPSIxLjQiLz48bGluZSB4MT0iMzYyLjAiIHkxPSIyNDkuNSIgeDI9IjQ4OC4wIiB5Mj0iMjQ5LjUiIHN0cm9rZT0iIzFmMjMyOCIgc3Ryb2tlLXdpZHRoPSIxLjQiLz48bGluZSB4MT0iNDg4LjAiIHkxPSIyNTQuNSIgeDI9IjYwOS44IiB5Mj0iMjU0LjUiIHN0cm9rZT0iIzFmMjMyOCIgc3Ryb2tlLXdpZHRoPSIxLjQiLz48bGluZSB4MT0iNDg4LjAiIHkxPSIyNDkuNSIgeDI9IjYwOS44IiB5Mj0iMjQ5LjUiIHN0cm9rZT0iIzFmMjMyOCIgc3Ryb2tlLXdpZHRoPSIxLjQiLz48cG9seWdvbiBwb2ludHM9Ijk3LjQsNDMyLjYgMTIyLjYsNDMyLjYgMTIyLjYsNDA3LjQgOTcuNCw0MDcuNCIgZmlsbD0iIzBlNzQ5MCIgc3Ryb2tlPSIjMGU3NDkwIiBzdHJva2Utd2lkdGg9IjEuNCIvPjxwb2x5Z29uIHBvaW50cz0iOTcuNCwyNjQuNiAxMjIuNiwyNjQuNiAxMjIuNiwyMzkuNCA5Ny40LDIzOS40IiBmaWxsPSIjMGU3NDkwIiBzdHJva2U9IiMwZTc0OTAiIHN0cm9rZS13aWR0aD0iMS40Ii8+PHBvbHlnb24gcG9pbnRzPSI5Ny40LDk2LjYgMTIyLjYsOTYuNiAxMjIuNiw3MS40IDk3LjQsNzEuNCIgZmlsbD0iIzBlNzQ5MCIgc3Ryb2tlPSIjMGU3NDkwIiBzdHJva2Utd2lkdGg9IjEuNCIvPjxwb2x5Z29uIHBvaW50cz0iMzQ5LjQsNDMyLjYgMzc0LjYsNDMyLjYgMzc0LjYsNDA3LjQgMzQ5LjQsNDA3LjQiIGZpbGw9IiMwZTc0OTAiIHN0cm9rZT0iIzBlNzQ5MCIgc3Ryb2tlLXdpZHRoPSIxLjQiLz48cG9seWdvbiBwb2ludHM9IjM0OS40LDI2NC42IDM3NC42LDI2NC42IDM3NC42LDIzOS40IDM0OS40LDIzOS40IiBmaWxsPSIjMGU3NDkwIiBzdHJva2U9IiMwZTc0OTAiIHN0cm9rZS13aWR0aD0iMS40Ii8+PHBvbHlnb24gcG9pbnRzPSIzNDkuNCw5Ni42IDM3NC42LDk2LjYgMzc0LjYsNzEuNCAzNDkuNCw3MS40IiBmaWxsPSIjMGU3NDkwIiBzdHJva2U9IiMwZTc0OTAiIHN0cm9rZS13aWR0aD0iMS40Ii8+PHBvbHlnb24gcG9pbnRzPSI2MDEuNCw0MzIuNiA2MjYuNiw0MzIuNiA2MjYuNiw0MDcuNCA2MDEuNCw0MDcuNCIgZmlsbD0iIzBlNzQ5MCIgc3Ryb2tlPSIjMGU3NDkwIiBzdHJva2Utd2lkdGg9IjEuNCIvPjxwb2x5Z29uIHBvaW50cz0iNjAxLjQsMjY0LjYgNjI2LjYsMjY0LjYgNjI2LjYsMjM5LjQgNjAxLjQsMjM5LjQiIGZpbGw9IiMwZTc0OTAiIHN0cm9rZT0iIzBlNzQ5MCIgc3Ryb2tlLXdpZHRoPSIxLjQiLz48cG9seWdvbiBwb2ludHM9IjYwMS40LDk2LjYgNjI2LjYsOTYuNiA2MjYuNiw3MS40IDYwMS40LDcxLjQiIGZpbGw9IiMwZTc0OTAiIHN0cm9rZT0iIzBlNzQ5MCIgc3Ryb2tlLXdpZHRoPSIxLjQiLz48bGluZSB4MT0iMTIyLjYiIHkxPSI0MjAuMCIgeDI9IjM0OS40IiB5Mj0iNDIwLjAiIHN0cm9rZT0iIzk0YTNiOCIgc3Ryb2tlLXdpZHRoPSIwLjkiIHN0cm9rZS1kYXNoYXJyYXk9IjYgNCIvPjxsaW5lIHgxPSIzNzQuNiIgeTE9IjQyMC4wIiB4Mj0iNjAxLjQiIHkyPSI0MjAuMCIgc3Ryb2tlPSIjOTRhM2I4IiBzdHJva2Utd2lkdGg9IjAuOSIgc3Ryb2tlLWRhc2hhcnJheT0iNiA0Ii8+PGxpbmUgeDE9IjEyMi42IiB5MT0iMjUyLjAiIHgyPSIzNDkuNCIgeTI9IjI1Mi4wIiBzdHJva2U9IiM5NGEzYjgiIHN0cm9rZS13aWR0aD0iMC45IiBzdHJva2UtZGFzaGFycmF5PSI2IDQiLz48bGluZSB4MT0iMzc0LjYiIHkxPSIyNTIuMCIgeDI9IjYwMS40IiB5Mj0iMjUyLjAiIHN0cm9rZT0iIzk0YTNiOCIgc3Ryb2tlLXdpZHRoPSIwLjkiIHN0cm9rZS1kYXNoYXJyYXk9IjYgNCIvPjxsaW5lIHgxPSIxMjIuNiIgeTE9Ijg0LjAiIHgyPSIzNDkuNCIgeTI9Ijg0LjAiIHN0cm9rZT0iIzk0YTNiOCIgc3Ryb2tlLXdpZHRoPSIwLjkiIHN0cm9rZS1kYXNoYXJyYXk9IjYgNCIvPjxsaW5lIHgxPSIzNzQuNiIgeTE9Ijg0LjAiIHgyPSI2MDEuNCIgeTI9Ijg0LjAiIHN0cm9rZT0iIzk0YTNiOCIgc3Ryb2tlLXdpZHRoPSIwLjkiIHN0cm9rZS1kYXNoYXJyYXk9IjYgNCIvPjxsaW5lIHgxPSIxMTAuMCIgeTE9IjQwNy40IiB4Mj0iMTEwLjAiIHkyPSIyNjQuNiIgc3Ryb2tlPSIjOTRhM2I4IiBzdHJva2Utd2lkdGg9IjAuOSIgc3Ryb2tlLWRhc2hhcnJheT0iNiA0Ii8+PGxpbmUgeDE9IjExMC4wIiB5MT0iMjM5LjQiIHgyPSIxMTAuMCIgeTI9Ijk2LjYiIHN0cm9rZT0iIzk0YTNiOCIgc3Ryb2tlLXdpZHRoPSIwLjkiIHN0cm9rZS1kYXNoYXJyYXk9IjYgNCIvPjxsaW5lIHgxPSIzNjIuMCIgeTE9IjQwNy40IiB4Mj0iMzYyLjAiIHkyPSIyNjQuNiIgc3Ryb2tlPSIjOTRhM2I4IiBzdHJva2Utd2lkdGg9IjAuOSIgc3Ryb2tlLWRhc2hhcnJheT0iNiA0Ii8+PGxpbmUgeDE9IjM2Mi4wIiB5MT0iMjM5LjQiIHgyPSIzNjIuMCIgeTI9Ijk2LjYiIHN0cm9rZT0iIzk0YTNiOCIgc3Ryb2tlLXdpZHRoPSIwLjkiIHN0cm9rZS1kYXNoYXJyYXk9IjYgNCIvPjxsaW5lIHgxPSI2MTQuMCIgeTE9IjQwNy40IiB4Mj0iNjE0LjAiIHkyPSIyNjQuNiIgc3Ryb2tlPSIjOTRhM2I4IiBzdHJva2Utd2lkdGg9IjAuOSIgc3Ryb2tlLWRhc2hhcnJheT0iNiA0Ii8+PGxpbmUgeDE9IjYxNC4wIiB5MT0iMjM5LjQiIHgyPSI2MTQuMCIgeTI9Ijk2LjYiIHN0cm9rZT0iIzk0YTNiOCIgc3Ryb2tlLXdpZHRoPSIwLjkiIHN0cm9rZS1kYXNoYXJyYXk9IjYgNCIvPjxsaW5lIHgxPSIxMTAuMCIgeTE9IjQ4My4wIiB4Mj0iMTEwLjAiIHkyPSIyMS4wIiBzdHJva2U9IiNjYmQ1ZTEiIHN0cm9rZS13aWR0aD0iMC45IiBzdHJva2UtZGFzaGFycmF5PSI2IDQiLz48dGV4dCB4PSIxMDUuOCIgeT0iNTA0LjAiIGZvbnQtc2l6ZT0iMTQiIGZpbGw9IiNjYmQ1ZTEiPjE8L3RleHQ+PGxpbmUgeDE9IjM2Mi4wIiB5MT0iNDgzLjAiIHgyPSIzNjIuMCIgeTI9IjIxLjAiIHN0cm9rZT0iI2NiZDVlMSIgc3Ryb2tlLXdpZHRoPSIwLjkiIHN0cm9rZS1kYXNoYXJyYXk9IjYgNCIvPjx0ZXh0IHg9IjM1Ny44IiB5PSI1MDQuMCIgZm9udC1zaXplPSIxNCIgZmlsbD0iI2NiZDVlMSI+MjwvdGV4dD48bGluZSB4MT0iNjE0LjAiIHkxPSI0ODMuMCIgeDI9IjYxNC4wIiB5Mj0iMjEuMCIgc3Ryb2tlPSIjY2JkNWUxIiBzdHJva2Utd2lkdGg9IjAuOSIgc3Ryb2tlLWRhc2hhcnJheT0iNiA0Ii8+PHRleHQgeD0iNjA5LjgiIHk9IjUwNC4wIiBmb250LXNpemU9IjE0IiBmaWxsPSIjY2JkNWUxIj4zPC90ZXh0PjxsaW5lIHgxPSI0Ny4wIiB5MT0iNDIwLjAiIHgyPSI2NzcuMCIgeTI9IjQyMC4wIiBzdHJva2U9IiNjYmQ1ZTEiIHN0cm9rZS13aWR0aD0iMC45IiBzdHJva2UtZGFzaGFycmF5PSI2IDQiLz48dGV4dCB4PSIxNy42IiB5PSI0MjQuMiIgZm9udC1zaXplPSIxNCIgZmlsbD0iI2NiZDVlMSI+QTwvdGV4dD48bGluZSB4MT0iNDcuMCIgeTE9IjI1Mi4wIiB4Mj0iNjc3LjAiIHkyPSIyNTIuMCIgc3Ryb2tlPSIjY2JkNWUxIiBzdHJva2Utd2lkdGg9IjAuOSIgc3Ryb2tlLWRhc2hhcnJheT0iNiA0Ii8+PHRleHQgeD0iMTcuNiIgeT0iMjU2LjIiIGZvbnQtc2l6ZT0iMTQiIGZpbGw9IiNjYmQ1ZTEiPkI8L3RleHQ+PGxpbmUgeDE9IjQ3LjAiIHkxPSI4NC4wIiB4Mj0iNjc3LjAiIHkyPSI4NC4wIiBzdHJva2U9IiNjYmQ1ZTEiIHN0cm9rZS13aWR0aD0iMC45IiBzdHJva2UtZGFzaGFycmF5PSI2IDQiLz48dGV4dCB4PSIxNy42IiB5PSI4OC4yIiBmb250LXNpemU9IjE0IiBmaWxsPSIjY2JkNWUxIj5DPC90ZXh0Pjxwb2x5Z29uIHBvaW50cz0iMjE1LjAsNDI0LjIgMjY1LjQsNDI0LjIgMjY1LjQsNDE1LjggMjE1LjAsNDE1LjgiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzE1ODAzZCIgc3Ryb2tlLXdpZHRoPSIwLjkiLz48cG9seWdvbiBwb2ludHM9IjM1OS41LDMzNi4wIDM2NC41LDMzNi4wIDM2NC41LDI5OC4yIDM1OS41LDI5OC4yIiBmaWxsPSJub25lIiBzdHJva2U9IiMxNTgwM2QiIHN0cm9rZS13aWR0aD0iMC45Ii8+PHBvbHlnb24gcG9pbnRzPSIyNzguMCwyNTQuNSAzMTUuOCwyNTQuNSAzMTUuOCwyNDkuNSAyNzguMCwyNDkuNSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMTU4MDNkIiBzdHJva2Utd2lkdGg9IjAuOSIvPjxwb2x5Z29uIHBvaW50cz0iNDA0LjAsMjU0LjUgNDM3LjYsMjU0LjUgNDM3LjYsMjQ5LjUgNDA0LjAsMjQ5LjUiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzE1ODAzZCIgc3Ryb2tlLXdpZHRoPSIwLjkiLz48cG9seWdvbiBwb2ludHM9IjE3My4wLDg4LjIgMjQ4LjYsODguMiAyNDguNiw3OS44IDE3My4wLDc5LjgiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzFkNGVkOCIgc3Ryb2tlLXdpZHRoPSIwLjkiLz48cG9seWdvbiBwb2ludHM9IjQ0Ni4wLDg4LjIgNTA5LjAsODguMiA1MDkuMCw3OS44IDQ0Ni4wLDc5LjgiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzFkNGVkOCIgc3Ryb2tlLXdpZHRoPSIwLjkiLz48cG9seWdvbiBwb2ludHM9IjYwOS44LDM1Ny4wIDYxOC4yLDM1Ny4wIDYxOC4yLDI5NC4wIDYwOS44LDI5NC4wIiBmaWxsPSJub25lIiBzdHJva2U9IiMxZDRlZDgiIHN0cm9rZS13aWR0aD0iMC45Ii8+PHBvbHlnb24gcG9pbnRzPSI1MDAuNiwyMzkuNCA2MDEuNCwyMzkuNCA2MDEuNCw5Ni42IDUwMC42LDk2LjYiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzdjM2FlZCIgc3Ryb2tlLXdpZHRoPSIwLjkiLz48dGV4dCB4PSIyMTUuMCIgeT0iMzM2LjAiIGZvbnQtc2l6ZT0iMTYiIGZpbGw9IiM1NzYwNmEiPuWuouW7szwvdGV4dD48dGV4dCB4PSI0NDYuMCIgeT0iMzM2LjAiIGZvbnQtc2l6ZT0iMTYiIGZpbGw9IiM1NzYwNmEiPuasoeiHpeWupDwvdGV4dD48dGV4dCB4PSIyMTUuMCIgeT0iMTY4LjAiIGZvbnQtc2l6ZT0iMTYiIGZpbGw9IiM1NzYwNmEiPuS4u+iHpeWupDwvdGV4dD48dGV4dCB4PSI0MTYuNiIgeT0iMTY4LjAiIGZvbnQtc2l6ZT0iMTYiIGZpbGw9IiM1NzYwNmEiPua1tOWupDwvdGV4dD48dGV4dCB4PSI1MzAuMCIgeT0iMTY4LjAiIGZvbnQtc2l6ZT0iMTYiIGZpbGw9IiM1NzYwNmEiPuaok+air+mWkzwvdGV4dD48bGluZSB4MT0iMTEwLjAiIHkxPSIzMy42IiB4Mj0iNjE0LjAiIHkyPSIzMy42IiBzdHJva2U9IiNiOTFjMWMiIHN0cm9rZS13aWR0aD0iMC45Ii8+PHRleHQgeD0iMzYyLjAiIHk9IjMwLjIiIGZvbnQtc2l6ZT0iOSIgZmlsbD0iI2I5MWMxYyI+MTIwMDA8L3RleHQ+PGxpbmUgeDE9IjExMC4wIiB5MT0iNTguOCIgeDI9IjM2Mi4wIiB5Mj0iNTguOCIgc3Ryb2tlPSIjYjkxYzFjIiBzdHJva2Utd2lkdGg9IjAuOSIvPjx0ZXh0IHg9IjIzNi4wIiB5PSI1NS40IiBmb250LXNpemU9IjkiIGZpbGw9IiNiOTFjMWMiPjYwMDA8L3RleHQ+PGxpbmUgeDE9IjM2Mi4wIiB5MT0iNTguOCIgeDI9IjYxNC4wIiB5Mj0iNTguOCIgc3Ryb2tlPSIjYjkxYzFjIiBzdHJva2Utd2lkdGg9IjAuOSIvPjx0ZXh0IHg9IjQ4OC4wIiB5PSI1NS40IiBmb250LXNpemU9IjkiIGZpbGw9IiNiOTFjMWMiPjYwMDA8L3RleHQ+PGxpbmUgeDE9IjU5LjYiIHkxPSI0MjAuMCIgeDI9IjU5LjYiIHkyPSI4NC4wIiBzdHJva2U9IiNiOTFjMWMiIHN0cm9rZS13aWR0aD0iMC45Ii8+PHRleHQgeD0iMzguNiIgeT0iMjUyLjAiIGZvbnQtc2l6ZT0iOSIgZmlsbD0iI2I5MWMxYyI+ODAwMDwvdGV4dD48cG9seWdvbiBwb2ludHM9IjMyOC40LDI1Mi4wIDMyMy4xLDI0Ny44IDMyNC4yLDI0Mi41IDMxNi4xLDI0MC41IDMxMi42LDIzNS42IDMwMy45LDIzNi4zIDI5Ni45LDIzMy4xIDI4OS45LDIzNi4zIDI4MS4xLDIzNS42IDI3Ny43LDI0MC41IDI2OS42LDI0Mi41IDI3MC43LDI0Ny44IDI2NS40LDI1Mi4wIDI3MC43LDI1Ni4yIDI2OS42LDI2MS40IDI3Ny43LDI2My41IDI4MS4xLDI2OC40IDI4OS45LDI2Ny43IDI5Ni45LDI3MC45IDMwMy45LDI2Ny43IDMxMi42LDI2OC40IDMxNi4xLDI2My41IDMyNC4yLDI2MS40IDMyMy4xLDI1Ni4yIiBmaWxsPSJub25lIiBzdHJva2U9IiNiOTFjMWMiIHN0cm9rZS13aWR0aD0iMC45Ii8+PHRleHQgeD0iMzMyLjYiIHk9IjI0NS43IiBmb250LXNpemU9IjEyIiBmaWxsPSIjYjkxYzFjIiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iMyIgcGFpbnQtb3JkZXI9InN0cm9rZSI+Qy0wMTwvdGV4dD48dGV4dCB4PSIzMzIuNiIgeT0iMjYwLjQiIGZvbnQtc2l6ZT0iOSIgZmlsbD0iI2I5MWMxYyIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjMiIHBhaW50LW9yZGVyPSJzdHJva2UiPuS4u+iHpemWgOiIh+iho+arg+ihneeqge+8jOmWgOenu+iHs+ilv+WBtDwvdGV4dD48cG9seWdvbiBwb2ludHM9IjMzNC43LDg0LjAgMzI5LjQsNzkuOCAzMzAuNSw3NC41IDMyMi40LDcyLjUgMzE5LjAsNjcuNiAzMTAuMiw2OC4zIDMwMy4yLDY1LjEgMjk2LjIsNjguMyAyODcuNSw2Ny42IDI4NC4wLDcyLjUgMjc1LjksNzQuNSAyNzcuMCw3OS44IDI3MS43LDg0LjAgMjc3LjAsODguMiAyNzUuOSw5My40IDI4NC4wLDk1LjUgMjg3LjUsMTAwLjQgMjk2LjIsOTkuNyAzMDMuMiwxMDIuOSAzMTAuMiw5OS43IDMxOS4wLDEwMC40IDMyMi40LDk1LjUgMzMwLjUsOTMuNCAzMjkuNCw4OC4yIiBmaWxsPSJub25lIiBzdHJva2U9IiNiOTFjMWMiIHN0cm9rZS13aWR0aD0iMC45Ii8+PHRleHQgeD0iMzM4LjkiIHk9Ijc3LjciIGZvbnQtc2l6ZT0iMTIiIGZpbGw9IiNiOTFjMWMiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIzIiBwYWludC1vcmRlcj0ic3Ryb2tlIj5DLTA0PC90ZXh0Pjx0ZXh0IHg9IjMzOC45IiB5PSI5Mi40IiBmb250LXNpemU9IjkiIGZpbGw9IiNiOTFjMWMiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIzIiBwYWludC1vcmRlcj0ic3Ryb2tlIj7ljJflgbTkuLvoh6XmjqHlhYnkuI3otrPvvIzlu7rorbDliqDnqpc8L3RleHQ+PHRleHQgeD0iMjAiIHk9IjQ3MCIgZm9udC1zaXplPSIxMyIgZmlsbD0iIzU3NjA2YSI+cmV2aWV3X21hcmt1cC5weSDkvp3lr6nmn6XmhI/opovluqfmqJnnlavlh7rnmoTpm7LlvaLmoYbvvIjntIXvvInvvIznlorlnKggQSDniYjkuIDlsaTlubPpnaLlnJbkuIrvvJvlj6rlr6vmlrDmqpQgbWFya3VwX0ExLTAxLmR4Zu+8jOS4jeaUueWOn+WcluOAgjwvdGV4dD48L3N2Zz4=" alt="A 版一層平面圖上的兩個紅色雲形框，標示 C-01 與 C-04" loading="lazy"><figcaption><b>圖 A-1</b>審查意見雲形標註</figcaption></figure>
+<h3 id="sA-4"><span class="n">A.4</span>版本比對</h3>
+<p>比對前檢查兩版單位都是 mm、基準點都是 (0,0)，通過。比對結果新增 1 筆（北側窗 W3）、刪除 2 筆（東側隔間雙線）、修改 3 筆（主臥門西移 1,000 mm、次臥改書房、圖框版次文字）。主臥門的修改自動對到構件 E-A1-01-006（房門 D2）。</p>
+<figure><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMTAwIDQ5NSIgd2lkdGg9IjExMDAiIGhlaWdodD0iNDk1IiBmb250LWZhbWlseT0iJ05vdG8gU2FucyBUQycsJ01pY3Jvc29mdCBKaGVuZ0hlaScsJ1BpbmdGYW5nIFRDJywnSGVpdGkgVEMnLHNhbnMtc2VyaWYiPjxyZWN0IHdpZHRoPSIxMTAwIiBoZWlnaHQ9IjQ5NSIgZmlsbD0iI2ZmZmZmZiIvPjxkZWZzPjxtYXJrZXIgaWQ9ImFoIiB2aWV3Qm94PSIwIDAgMTAgMTAiIHJlZlg9IjkiIHJlZlk9IjUiIG1hcmtlcldpZHRoPSI3IiBtYXJrZXJIZWlnaHQ9IjciIG9yaWVudD0iYXV0by1zdGFydC1yZXZlcnNlIj48cGF0aCBkPSJNMCAwTDEwIDVMMCAxMHoiIGZpbGw9IiM1NzYwNmEiLz48L21hcmtlcj48L2RlZnM+PHRleHQgeD0iOTAiIHk9IjM0IiBmb250LXNpemU9IjE3IiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjMWYyMzI4Ij7oiIrniYggQTwvdGV4dD48dGV4dCB4PSI2NDAiIHk9IjM0IiBmb250LXNpemU9IjE3IiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjMWYyMzI4Ij7mlrDniYggQjwvdGV4dD48cG9seWdvbiBwb2ludHM9IjkwLjAsNDAwLjAgNDk4LjAsNDAwLjAgNDk4LjAsMTI4LjAgOTAuMCwxMjguMCIgZmlsbD0iI2YzZjRmNiIgc3Ryb2tlPSIjZTVlN2ViIiBzdHJva2Utd2lkdGg9IjAuOSIvPjxwb2x5Z29uIHBvaW50cz0iODYuNiw0MDMuNCA1MDEuNCw0MDMuNCA1MDEuNCwxMjQuNiA4Ni42LDEyNC42IiBmaWxsPSJub25lIiBzdHJva2U9IiMxZjIzMjgiIHN0cm9rZS13aWR0aD0iMS40Ii8+PHBvbHlnb24gcG9pbnRzPSI5My40LDM5Ni42IDQ5NC42LDM5Ni42IDQ5NC42LDEzMS40IDkzLjQsMTMxLjQiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzFmMjMyOCIgc3Ryb2tlLXdpZHRoPSIxLjQiLz48bGluZSB4MT0iMjkyLjAiIHkxPSIzOTYuNiIgeDI9IjI5Mi4wIiB5Mj0iMTMxLjQiIHN0cm9rZT0iIzFmMjMyOCIgc3Ryb2tlLXdpZHRoPSIxLjQiLz48bGluZSB4MT0iMjk2LjAiIHkxPSIzOTYuNiIgeDI9IjI5Ni4wIiB5Mj0iMTMxLjQiIHN0cm9rZT0iIzFmMjMyOCIgc3Ryb2tlLXdpZHRoPSIxLjQiLz48bGluZSB4MT0iOTMuNCIgeTE9IjI2Ni4wIiB4Mj0iMjk0LjAiIHkyPSIyNjYuMCIgc3Ryb2tlPSIjMWYyMzI4IiBzdHJva2Utd2lkdGg9IjEuNCIvPjxsaW5lIHgxPSI5My40IiB5MT0iMjYyLjAiIHgyPSIyOTQuMCIgeTI9IjI2Mi4wIiBzdHJva2U9IiMxZjIzMjgiIHN0cm9rZS13aWR0aD0iMS40Ii8+PGxpbmUgeDE9IjI5NC4wIiB5MT0iMjY2LjAiIHgyPSIzOTYuMCIgeTI9IjI2Ni4wIiBzdHJva2U9IiMxZjIzMjgiIHN0cm9rZS13aWR0aD0iMS40Ii8+PGxpbmUgeDE9IjI5NC4wIiB5MT0iMjYyLjAiIHgyPSIzOTYuMCIgeTI9IjI2Mi4wIiBzdHJva2U9IiMxZjIzMjgiIHN0cm9rZS13aWR0aD0iMS40Ii8+PGxpbmUgeDE9IjM5Ni4wIiB5MT0iMjY2LjAiIHgyPSI0OTQuNiIgeTI9IjI2Ni4wIiBzdHJva2U9IiMxZjIzMjgiIHN0cm9rZS13aWR0aD0iMS40Ii8+PGxpbmUgeDE9IjM5Ni4wIiB5MT0iMjYyLjAiIHgyPSI0OTQuNiIgeTI9IjI2Mi4wIiBzdHJva2U9IiMxZjIzMjgiIHN0cm9rZS13aWR0aD0iMS40Ii8+PHBvbHlnb24gcG9pbnRzPSI3OS44LDQxMC4yIDEwMC4yLDQxMC4yIDEwMC4yLDM4OS44IDc5LjgsMzg5LjgiIGZpbGw9IiMwZTc0OTAiIHN0cm9rZT0iIzBlNzQ5MCIgc3Ryb2tlLXdpZHRoPSIxLjQiLz48cG9seWdvbiBwb2ludHM9Ijc5LjgsMjc0LjIgMTAwLjIsMjc0LjIgMTAwLjIsMjUzLjggNzkuOCwyNTMuOCIgZmlsbD0iIzBlNzQ5MCIgc3Ryb2tlPSIjMGU3NDkwIiBzdHJva2Utd2lkdGg9IjEuNCIvPjxwb2x5Z29uIHBvaW50cz0iNzkuOCwxMzguMiAxMDAuMiwxMzguMiAxMDAuMiwxMTcuOCA3OS44LDExNy44IiBmaWxsPSIjMGU3NDkwIiBzdHJva2U9IiMwZTc0OTAiIHN0cm9rZS13aWR0aD0iMS40Ii8+PHBvbHlnb24gcG9pbnRzPSIyODMuOCw0MTAuMiAzMDQuMiw0MTAuMiAzMDQuMiwzODkuOCAyODMuOCwzODkuOCIgZmlsbD0iIzBlNzQ5MCIgc3Ryb2tlPSIjMGU3NDkwIiBzdHJva2Utd2lkdGg9IjEuNCIvPjxwb2x5Z29uIHBvaW50cz0iMjgzLjgsMjc0LjIgMzA0LjIsMjc0LjIgMzA0LjIsMjUzLjggMjgzLjgsMjUzLjgiIGZpbGw9IiMwZTc0OTAiIHN0cm9rZT0iIzBlNzQ5MCIgc3Ryb2tlLXdpZHRoPSIxLjQiLz48cG9seWdvbiBwb2ludHM9IjI4My44LDEzOC4yIDMwNC4yLDEzOC4yIDMwNC4yLDExNy44IDI4My44LDExNy44IiBmaWxsPSIjMGU3NDkwIiBzdHJva2U9IiMwZTc0OTAiIHN0cm9rZS13aWR0aD0iMS40Ii8+PHBvbHlnb24gcG9pbnRzPSI0ODcuOCw0MTAuMiA1MDguMiw0MTAuMiA1MDguMiwzODkuOCA0ODcuOCwzODkuOCIgZmlsbD0iIzBlNzQ5MCIgc3Ryb2tlPSIjMGU3NDkwIiBzdHJva2Utd2lkdGg9IjEuNCIvPjxwb2x5Z29uIHBvaW50cz0iNDg3LjgsMjc0LjIgNTA4LjIsMjc0LjIgNTA4LjIsMjUzLjggNDg3LjgsMjUzLjgiIGZpbGw9IiMwZTc0OTAiIHN0cm9rZT0iIzBlNzQ5MCIgc3Ryb2tlLXdpZHRoPSIxLjQiLz48cG9seWdvbiBwb2ludHM9IjQ4Ny44LDEzOC4yIDUwOC4yLDEzOC4yIDUwOC4yLDExNy44IDQ4Ny44LDExNy44IiBmaWxsPSIjMGU3NDkwIiBzdHJva2U9IiMwZTc0OTAiIHN0cm9rZS13aWR0aD0iMS40Ii8+PGxpbmUgeDE9IjEwMC4yIiB5MT0iNDAwLjAiIHgyPSIyODMuOCIgeTI9IjQwMC4wIiBzdHJva2U9IiM5NGEzYjgiIHN0cm9rZS13aWR0aD0iMC45IiBzdHJva2UtZGFzaGFycmF5PSI2IDQiLz48bGluZSB4MT0iMzA0LjIiIHkxPSI0MDAuMCIgeDI9IjQ4Ny44IiB5Mj0iNDAwLjAiIHN0cm9rZT0iIzk0YTNiOCIgc3Ryb2tlLXdpZHRoPSIwLjkiIHN0cm9rZS1kYXNoYXJyYXk9IjYgNCIvPjxsaW5lIHgxPSIxMDAuMiIgeTE9IjI2NC4wIiB4Mj0iMjgzLjgiIHkyPSIyNjQuMCIgc3Ryb2tlPSIjOTRhM2I4IiBzdHJva2Utd2lkdGg9IjAuOSIgc3Ryb2tlLWRhc2hhcnJheT0iNiA0Ii8+PGxpbmUgeDE9IjMwNC4yIiB5MT0iMjY0LjAiIHgyPSI0ODcuOCIgeTI9IjI2NC4wIiBzdHJva2U9IiM5NGEzYjgiIHN0cm9rZS13aWR0aD0iMC45IiBzdHJva2UtZGFzaGFycmF5PSI2IDQiLz48bGluZSB4MT0iMTAwLjIiIHkxPSIxMjguMCIgeDI9IjI4My44IiB5Mj0iMTI4LjAiIHN0cm9rZT0iIzk0YTNiOCIgc3Ryb2tlLXdpZHRoPSIwLjkiIHN0cm9rZS1kYXNoYXJyYXk9IjYgNCIvPjxsaW5lIHgxPSIzMDQuMiIgeTE9IjEyOC4wIiB4Mj0iNDg3LjgiIHkyPSIxMjguMCIgc3Ryb2tlPSIjOTRhM2I4IiBzdHJva2Utd2lkdGg9IjAuOSIgc3Ryb2tlLWRhc2hhcnJheT0iNiA0Ii8+PGxpbmUgeDE9IjkwLjAiIHkxPSIzODkuOCIgeDI9IjkwLjAiIHkyPSIyNzQuMiIgc3Ryb2tlPSIjOTRhM2I4IiBzdHJva2Utd2lkdGg9IjAuOSIgc3Ryb2tlLWRhc2hhcnJheT0iNiA0Ii8+PGxpbmUgeDE9IjkwLjAiIHkxPSIyNTMuOCIgeDI9IjkwLjAiIHkyPSIxMzguMiIgc3Ryb2tlPSIjOTRhM2I4IiBzdHJva2Utd2lkdGg9IjAuOSIgc3Ryb2tlLWRhc2hhcnJheT0iNiA0Ii8+PGxpbmUgeDE9IjI5NC4wIiB5MT0iMzg5LjgiIHgyPSIyOTQuMCIgeTI9IjI3NC4yIiBzdHJva2U9IiM5NGEzYjgiIHN0cm9rZS13aWR0aD0iMC45IiBzdHJva2UtZGFzaGFycmF5PSI2IDQiLz48bGluZSB4MT0iMjk0LjAiIHkxPSIyNTMuOCIgeDI9IjI5NC4wIiB5Mj0iMTM4LjIiIHN0cm9rZT0iIzk0YTNiOCIgc3Ryb2tlLXdpZHRoPSIwLjkiIHN0cm9rZS1kYXNoYXJyYXk9IjYgNCIvPjxsaW5lIHgxPSI0OTguMCIgeTE9IjM4OS44IiB4Mj0iNDk4LjAiIHkyPSIyNzQuMiIgc3Ryb2tlPSIjOTRhM2I4IiBzdHJva2Utd2lkdGg9IjAuOSIgc3Ryb2tlLWRhc2hhcnJheT0iNiA0Ii8+PGxpbmUgeDE9IjQ5OC4wIiB5MT0iMjUzLjgiIHgyPSI0OTguMCIgeTI9IjEzOC4yIiBzdHJva2U9IiM5NGEzYjgiIHN0cm9rZS13aWR0aD0iMC45IiBzdHJva2UtZGFzaGFycmF5PSI2IDQiLz48bGluZSB4MT0iOTAuMCIgeTE9IjQ1MS4wIiB4Mj0iOTAuMCIgeTI9Ijc3LjAiIHN0cm9rZT0iI2NiZDVlMSIgc3Ryb2tlLXdpZHRoPSIwLjkiIHN0cm9rZS1kYXNoYXJyYXk9IjYgNCIvPjx0ZXh0IHg9Ijg2LjYiIHk9IjQ2OC4wIiBmb250LXNpemU9IjExIiBmaWxsPSIjY2JkNWUxIj4xPC90ZXh0PjxsaW5lIHgxPSIyOTQuMCIgeTE9IjQ1MS4wIiB4Mj0iMjk0LjAiIHkyPSI3Ny4wIiBzdHJva2U9IiNjYmQ1ZTEiIHN0cm9rZS13aWR0aD0iMC45IiBzdHJva2UtZGFzaGFycmF5PSI2IDQiLz48dGV4dCB4PSIyOTAuNiIgeT0iNDY4LjAiIGZvbnQtc2l6ZT0iMTEiIGZpbGw9IiNjYmQ1ZTEiPjI8L3RleHQ+PGxpbmUgeDE9IjQ5OC4wIiB5MT0iNDUxLjAiIHgyPSI0OTguMCIgeTI9Ijc3LjAiIHN0cm9rZT0iI2NiZDVlMSIgc3Ryb2tlLXdpZHRoPSIwLjkiIHN0cm9rZS1kYXNoYXJyYXk9IjYgNCIvPjx0ZXh0IHg9IjQ5NC42IiB5PSI0NjguMCIgZm9udC1zaXplPSIxMSIgZmlsbD0iI2NiZDVlMSI+MzwvdGV4dD48bGluZSB4MT0iMzkuMCIgeTE9IjQwMC4wIiB4Mj0iNTQ5LjAiIHkyPSI0MDAuMCIgc3Ryb2tlPSIjY2JkNWUxIiBzdHJva2Utd2lkdGg9IjAuOSIgc3Ryb2tlLWRhc2hhcnJheT0iNiA0Ii8+PHRleHQgeD0iMTUuMiIgeT0iNDAzLjQiIGZvbnQtc2l6ZT0iMTEiIGZpbGw9IiNjYmQ1ZTEiPkE8L3RleHQ+PGxpbmUgeDE9IjM5LjAiIHkxPSIyNjQuMCIgeDI9IjU0OS4wIiB5Mj0iMjY0LjAiIHN0cm9rZT0iI2NiZDVlMSIgc3Ryb2tlLXdpZHRoPSIwLjkiIHN0cm9rZS1kYXNoYXJyYXk9IjYgNCIvPjx0ZXh0IHg9IjE1LjIiIHk9IjI2Ny40IiBmb250LXNpemU9IjExIiBmaWxsPSIjY2JkNWUxIj5CPC90ZXh0PjxsaW5lIHgxPSIzOS4wIiB5MT0iMTI4LjAiIHgyPSI1NDkuMCIgeTI9IjEyOC4wIiBzdHJva2U9IiNjYmQ1ZTEiIHN0cm9rZS13aWR0aD0iMC45IiBzdHJva2UtZGFzaGFycmF5PSI2IDQiLz48dGV4dCB4PSIxNS4yIiB5PSIxMzEuNCIgZm9udC1zaXplPSIxMSIgZmlsbD0iI2NiZDVlMSI+QzwvdGV4dD48cG9seWdvbiBwb2ludHM9IjE3NS4wLDQwMy40IDIxNS44LDQwMy40IDIxNS44LDM5Ni42IDE3NS4wLDM5Ni42IiBmaWxsPSJub25lIiBzdHJva2U9IiMxNTgwM2QiIHN0cm9rZS13aWR0aD0iMC45Ii8+PHBvbHlnb24gcG9pbnRzPSIyOTIuMCwzMzIuMCAyOTYuMCwzMzIuMCAyOTYuMCwzMDEuNCAyOTIuMCwzMDEuNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMTU4MDNkIiBzdHJva2Utd2lkdGg9IjAuOSIvPjxwb2x5Z29uIHBvaW50cz0iMjI2LjAsMjY2LjAgMjU2LjYsMjY2LjAgMjU2LjYsMjYyLjAgMjI2LjAsMjYyLjAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzE1ODAzZCIgc3Ryb2tlLXdpZHRoPSIwLjkiLz48cG9seWdvbiBwb2ludHM9IjMyOC4wLDI2Ni4wIDM1NS4yLDI2Ni4wIDM1NS4yLDI2Mi4wIDMyOC4wLDI2Mi4wIiBmaWxsPSJub25lIiBzdHJva2U9IiMxNTgwM2QiIHN0cm9rZS13aWR0aD0iMC45Ii8+PHBvbHlnb24gcG9pbnRzPSIxNDEuMCwxMzEuNCAyMDIuMiwxMzEuNCAyMDIuMiwxMjQuNiAxNDEuMCwxMjQuNiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMWQ0ZWQ4IiBzdHJva2Utd2lkdGg9IjAuOSIvPjxwb2x5Z29uIHBvaW50cz0iMzYyLjAsMTMxLjQgNDEzLjAsMTMxLjQgNDEzLjAsMTI0LjYgMzYyLjAsMTI0LjYiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzFkNGVkOCIgc3Ryb2tlLXdpZHRoPSIwLjkiLz48cG9seWdvbiBwb2ludHM9IjQ5NC42LDM0OS4wIDUwMS40LDM0OS4wIDUwMS40LDI5OC4wIDQ5NC42LDI5OC4wIiBmaWxsPSJub25lIiBzdHJva2U9IiMxZDRlZDgiIHN0cm9rZS13aWR0aD0iMC45Ii8+PHBvbHlnb24gcG9pbnRzPSI0MDYuMiwyNTMuOCA0ODcuOCwyNTMuOCA0ODcuOCwxMzguMiA0MDYuMiwxMzguMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjN2MzYWVkIiBzdHJva2Utd2lkdGg9IjAuOSIvPjx0ZXh0IHg9IjE3NS4wIiB5PSIzMzIuMCIgZm9udC1zaXplPSIxMyIgZmlsbD0iIzU3NjA2YSI+5a6i5buzPC90ZXh0Pjx0ZXh0IHg9IjM2Mi4wIiB5PSIzMzIuMCIgZm9udC1zaXplPSIxMyIgZmlsbD0iIzU3NjA2YSI+5qyh6Iel5a6kPC90ZXh0Pjx0ZXh0IHg9IjE3NS4wIiB5PSIxOTYuMCIgZm9udC1zaXplPSIxMyIgZmlsbD0iIzU3NjA2YSI+5Li76Iel5a6kPC90ZXh0Pjx0ZXh0IHg9IjMzOC4yIiB5PSIxOTYuMCIgZm9udC1zaXplPSIxMyIgZmlsbD0iIzU3NjA2YSI+5rW05a6kPC90ZXh0Pjx0ZXh0IHg9IjQzMC4wIiB5PSIxOTYuMCIgZm9udC1zaXplPSIxMyIgZmlsbD0iIzU3NjA2YSI+5qiT5qKv6ZaTPC90ZXh0PjxsaW5lIHgxPSI5MC4wIiB5MT0iODcuMiIgeDI9IjQ5OC4wIiB5Mj0iODcuMiIgc3Ryb2tlPSIjYjkxYzFjIiBzdHJva2Utd2lkdGg9IjAuOSIvPjx0ZXh0IHg9IjI5NC4wIiB5PSI4NC41IiBmb250LXNpemU9IjkiIGZpbGw9IiNiOTFjMWMiPjEyMDAwPC90ZXh0PjxsaW5lIHgxPSI5MC4wIiB5MT0iMTA3LjYiIHgyPSIyOTQuMCIgeTI9IjEwNy42IiBzdHJva2U9IiNiOTFjMWMiIHN0cm9rZS13aWR0aD0iMC45Ii8+PHRleHQgeD0iMTkyLjAiIHk9IjEwNC45IiBmb250LXNpemU9IjkiIGZpbGw9IiNiOTFjMWMiPjYwMDA8L3RleHQ+PGxpbmUgeDE9IjI5NC4wIiB5MT0iMTA3LjYiIHgyPSI0OTguMCIgeTI9IjEwNy42IiBzdHJva2U9IiNiOTFjMWMiIHN0cm9rZS13aWR0aD0iMC45Ii8+PHRleHQgeD0iMzk2LjAiIHk9IjEwNC45IiBmb250LXNpemU9IjkiIGZpbGw9IiNiOTFjMWMiPjYwMDA8L3RleHQ+PGxpbmUgeDE9IjQ5LjIiIHkxPSI0MDAuMCIgeDI9IjQ5LjIiIHkyPSIxMjguMCIgc3Ryb2tlPSIjYjkxYzFjIiBzdHJva2Utd2lkdGg9IjAuOSIvPjx0ZXh0IHg9IjMyLjIiIHk9IjI2NC4wIiBmb250LXNpemU9IjkiIGZpbGw9IiNiOTFjMWMiPjgwMDA8L3RleHQ+PHBvbHlnb24gcG9pbnRzPSI2NDAuMCw0MDAuMCAxMDQ4LjAsNDAwLjAgMTA0OC4wLDEyOC4wIDY0MC4wLDEyOC4wIiBmaWxsPSIjZjNmNGY2IiBzdHJva2U9IiNlNWU3ZWIiIHN0cm9rZS13aWR0aD0iMC45Ii8+PHBvbHlnb24gcG9pbnRzPSI2MzYuNiw0MDMuNCAxMDUxLjQsNDAzLjQgMTA1MS40LDEyNC42IDYzNi42LDEyNC42IiBmaWxsPSJub25lIiBzdHJva2U9IiMxZjIzMjgiIHN0cm9rZS13aWR0aD0iMS40Ii8+PHBvbHlnb24gcG9pbnRzPSI2NDMuNCwzOTYuNiAxMDQ0LjYsMzk2LjYgMTA0NC42LDEzMS40IDY0My40LDEzMS40IiBmaWxsPSJub25lIiBzdHJva2U9IiMxZjIzMjgiIHN0cm9rZS13aWR0aD0iMS40Ii8+PGxpbmUgeDE9Ijg0Mi4wIiB5MT0iMzk2LjYiIHgyPSI4NDIuMCIgeTI9IjEzMS40IiBzdHJva2U9IiMxZjIzMjgiIHN0cm9rZS13aWR0aD0iMS40Ii8+PGxpbmUgeDE9Ijg0Ni4wIiB5MT0iMzk2LjYiIHgyPSI4NDYuMCIgeTI9IjEzMS40IiBzdHJva2U9IiMxZjIzMjgiIHN0cm9rZS13aWR0aD0iMS40Ii8+PGxpbmUgeDE9IjY0My40IiB5MT0iMjY2LjAiIHgyPSI4NDQuMCIgeTI9IjI2Ni4wIiBzdHJva2U9IiMxZjIzMjgiIHN0cm9rZS13aWR0aD0iMS40Ii8+PGxpbmUgeDE9IjY0My40IiB5MT0iMjYyLjAiIHgyPSI4NDQuMCIgeTI9IjI2Mi4wIiBzdHJva2U9IiMxZjIzMjgiIHN0cm9rZS13aWR0aD0iMS40Ii8+PGxpbmUgeDE9Ijg0NC4wIiB5MT0iMjY2LjAiIHgyPSI5NDYuMCIgeTI9IjI2Ni4wIiBzdHJva2U9IiMxZjIzMjgiIHN0cm9rZS13aWR0aD0iMS40Ii8+PGxpbmUgeDE9Ijg0NC4wIiB5MT0iMjYyLjAiIHgyPSI5NDYuMCIgeTI9IjI2Mi4wIiBzdHJva2U9IiMxZjIzMjgiIHN0cm9rZS13aWR0aD0iMS40Ii8+PHBvbHlnb24gcG9pbnRzPSI2MjkuOCw0MTAuMiA2NTAuMiw0MTAuMiA2NTAuMiwzODkuOCA2MjkuOCwzODkuOCIgZmlsbD0iIzBlNzQ5MCIgc3Ryb2tlPSIjMGU3NDkwIiBzdHJva2Utd2lkdGg9IjEuNCIvPjxwb2x5Z29uIHBvaW50cz0iNjI5LjgsMjc0LjIgNjUwLjIsMjc0LjIgNjUwLjIsMjUzLjggNjI5LjgsMjUzLjgiIGZpbGw9IiMwZTc0OTAiIHN0cm9rZT0iIzBlNzQ5MCIgc3Ryb2tlLXdpZHRoPSIxLjQiLz48cG9seWdvbiBwb2ludHM9IjYyOS44LDEzOC4yIDY1MC4yLDEzOC4yIDY1MC4yLDExNy44IDYyOS44LDExNy44IiBmaWxsPSIjMGU3NDkwIiBzdHJva2U9IiMwZTc0OTAiIHN0cm9rZS13aWR0aD0iMS40Ii8+PHBvbHlnb24gcG9pbnRzPSI4MzMuOCw0MTAuMiA4NTQuMiw0MTAuMiA4NTQuMiwzODkuOCA4MzMuOCwzODkuOCIgZmlsbD0iIzBlNzQ5MCIgc3Ryb2tlPSIjMGU3NDkwIiBzdHJva2Utd2lkdGg9IjEuNCIvPjxwb2x5Z29uIHBvaW50cz0iODMzLjgsMjc0LjIgODU0LjIsMjc0LjIgODU0LjIsMjUzLjggODMzLjgsMjUzLjgiIGZpbGw9IiMwZTc0OTAiIHN0cm9rZT0iIzBlNzQ5MCIgc3Ryb2tlLXdpZHRoPSIxLjQiLz48cG9seWdvbiBwb2ludHM9IjgzMy44LDEzOC4yIDg1NC4yLDEzOC4yIDg1NC4yLDExNy44IDgzMy44LDExNy44IiBmaWxsPSIjMGU3NDkwIiBzdHJva2U9IiMwZTc0OTAiIHN0cm9rZS13aWR0aD0iMS40Ii8+PHBvbHlnb24gcG9pbnRzPSIxMDM3LjgsNDEwLjIgMTA1OC4yLDQxMC4yIDEwNTguMiwzODkuOCAxMDM3LjgsMzg5LjgiIGZpbGw9IiMwZTc0OTAiIHN0cm9rZT0iIzBlNzQ5MCIgc3Ryb2tlLXdpZHRoPSIxLjQiLz48cG9seWdvbiBwb2ludHM9IjEwMzcuOCwyNzQuMiAxMDU4LjIsMjc0LjIgMTA1OC4yLDI1My44IDEwMzcuOCwyNTMuOCIgZmlsbD0iIzBlNzQ5MCIgc3Ryb2tlPSIjMGU3NDkwIiBzdHJva2Utd2lkdGg9IjEuNCIvPjxwb2x5Z29uIHBvaW50cz0iMTAzNy44LDEzOC4yIDEwNTguMiwxMzguMiAxMDU4LjIsMTE3LjggMTAzNy44LDExNy44IiBmaWxsPSIjMGU3NDkwIiBzdHJva2U9IiMwZTc0OTAiIHN0cm9rZS13aWR0aD0iMS40Ii8+PGxpbmUgeDE9IjY1MC4yIiB5MT0iNDAwLjAiIHgyPSI4MzMuOCIgeTI9IjQwMC4wIiBzdHJva2U9IiM5NGEzYjgiIHN0cm9rZS13aWR0aD0iMC45IiBzdHJva2UtZGFzaGFycmF5PSI2IDQiLz48bGluZSB4MT0iODU0LjIiIHkxPSI0MDAuMCIgeDI9IjEwMzcuOCIgeTI9IjQwMC4wIiBzdHJva2U9IiM5NGEzYjgiIHN0cm9rZS13aWR0aD0iMC45IiBzdHJva2UtZGFzaGFycmF5PSI2IDQiLz48bGluZSB4MT0iNjUwLjIiIHkxPSIyNjQuMCIgeDI9IjgzMy44IiB5Mj0iMjY0LjAiIHN0cm9rZT0iIzk0YTNiOCIgc3Ryb2tlLXdpZHRoPSIwLjkiIHN0cm9rZS1kYXNoYXJyYXk9IjYgNCIvPjxsaW5lIHgxPSI4NTQuMiIgeTE9IjI2NC4wIiB4Mj0iMTAzNy44IiB5Mj0iMjY0LjAiIHN0cm9rZT0iIzk0YTNiOCIgc3Ryb2tlLXdpZHRoPSIwLjkiIHN0cm9rZS1kYXNoYXJyYXk9IjYgNCIvPjxsaW5lIHgxPSI2NTAuMiIgeTE9IjEyOC4wIiB4Mj0iODMzLjgiIHkyPSIxMjguMCIgc3Ryb2tlPSIjOTRhM2I4IiBzdHJva2Utd2lkdGg9IjAuOSIgc3Ryb2tlLWRhc2hhcnJheT0iNiA0Ii8+PGxpbmUgeDE9Ijg1NC4yIiB5MT0iMTI4LjAiIHgyPSIxMDM3LjgiIHkyPSIxMjguMCIgc3Ryb2tlPSIjOTRhM2I4IiBzdHJva2Utd2lkdGg9IjAuOSIgc3Ryb2tlLWRhc2hhcnJheT0iNiA0Ii8+PGxpbmUgeDE9IjY0MC4wIiB5MT0iMzg5LjgiIHgyPSI2NDAuMCIgeTI9IjI3NC4yIiBzdHJva2U9IiM5NGEzYjgiIHN0cm9rZS13aWR0aD0iMC45IiBzdHJva2UtZGFzaGFycmF5PSI2IDQiLz48bGluZSB4MT0iNjQwLjAiIHkxPSIyNTMuOCIgeDI9IjY0MC4wIiB5Mj0iMTM4LjIiIHN0cm9rZT0iIzk0YTNiOCIgc3Ryb2tlLXdpZHRoPSIwLjkiIHN0cm9rZS1kYXNoYXJyYXk9IjYgNCIvPjxsaW5lIHgxPSI4NDQuMCIgeTE9IjM4OS44IiB4Mj0iODQ0LjAiIHkyPSIyNzQuMiIgc3Ryb2tlPSIjOTRhM2I4IiBzdHJva2Utd2lkdGg9IjAuOSIgc3Ryb2tlLWRhc2hhcnJheT0iNiA0Ii8+PGxpbmUgeDE9Ijg0NC4wIiB5MT0iMjUzLjgiIHgyPSI4NDQuMCIgeTI9IjEzOC4yIiBzdHJva2U9IiM5NGEzYjgiIHN0cm9rZS13aWR0aD0iMC45IiBzdHJva2UtZGFzaGFycmF5PSI2IDQiLz48bGluZSB4MT0iMTA0OC4wIiB5MT0iMzg5LjgiIHgyPSIxMDQ4LjAiIHkyPSIyNzQuMiIgc3Ryb2tlPSIjOTRhM2I4IiBzdHJva2Utd2lkdGg9IjAuOSIgc3Ryb2tlLWRhc2hhcnJheT0iNiA0Ii8+PGxpbmUgeDE9IjEwNDguMCIgeTE9IjI1My44IiB4Mj0iMTA0OC4wIiB5Mj0iMTM4LjIiIHN0cm9rZT0iIzk0YTNiOCIgc3Ryb2tlLXdpZHRoPSIwLjkiIHN0cm9rZS1kYXNoYXJyYXk9IjYgNCIvPjxsaW5lIHgxPSI2NDAuMCIgeTE9IjQ1MS4wIiB4Mj0iNjQwLjAiIHkyPSI3Ny4wIiBzdHJva2U9IiNjYmQ1ZTEiIHN0cm9rZS13aWR0aD0iMC45IiBzdHJva2UtZGFzaGFycmF5PSI2IDQiLz48dGV4dCB4PSI2MzYuNiIgeT0iNDY4LjAiIGZvbnQtc2l6ZT0iMTEiIGZpbGw9IiNjYmQ1ZTEiPjE8L3RleHQ+PGxpbmUgeDE9Ijg0NC4wIiB5MT0iNDUxLjAiIHgyPSI4NDQuMCIgeTI9Ijc3LjAiIHN0cm9rZT0iI2NiZDVlMSIgc3Ryb2tlLXdpZHRoPSIwLjkiIHN0cm9rZS1kYXNoYXJyYXk9IjYgNCIvPjx0ZXh0IHg9Ijg0MC42IiB5PSI0NjguMCIgZm9udC1zaXplPSIxMSIgZmlsbD0iI2NiZDVlMSI+MjwvdGV4dD48bGluZSB4MT0iMTA0OC4wIiB5MT0iNDUxLjAiIHgyPSIxMDQ4LjAiIHkyPSI3Ny4wIiBzdHJva2U9IiNjYmQ1ZTEiIHN0cm9rZS13aWR0aD0iMC45IiBzdHJva2UtZGFzaGFycmF5PSI2IDQiLz48dGV4dCB4PSIxMDQ0LjYiIHk9IjQ2OC4wIiBmb250LXNpemU9IjExIiBmaWxsPSIjY2JkNWUxIj4zPC90ZXh0PjxsaW5lIHgxPSI1ODkuMCIgeTE9IjQwMC4wIiB4Mj0iMTA5OS4wIiB5Mj0iNDAwLjAiIHN0cm9rZT0iI2NiZDVlMSIgc3Ryb2tlLXdpZHRoPSIwLjkiIHN0cm9rZS1kYXNoYXJyYXk9IjYgNCIvPjx0ZXh0IHg9IjU2NS4yIiB5PSI0MDMuNCIgZm9udC1zaXplPSIxMSIgZmlsbD0iI2NiZDVlMSI+QTwvdGV4dD48bGluZSB4MT0iNTg5LjAiIHkxPSIyNjQuMCIgeDI9IjEwOTkuMCIgeTI9IjI2NC4wIiBzdHJva2U9IiNjYmQ1ZTEiIHN0cm9rZS13aWR0aD0iMC45IiBzdHJva2UtZGFzaGFycmF5PSI2IDQiLz48dGV4dCB4PSI1NjUuMiIgeT0iMjY3LjQiIGZvbnQtc2l6ZT0iMTEiIGZpbGw9IiNjYmQ1ZTEiPkI8L3RleHQ+PGxpbmUgeDE9IjU4OS4wIiB5MT0iMTI4LjAiIHgyPSIxMDk5LjAiIHkyPSIxMjguMCIgc3Ryb2tlPSIjY2JkNWUxIiBzdHJva2Utd2lkdGg9IjAuOSIgc3Ryb2tlLWRhc2hhcnJheT0iNiA0Ii8+PHRleHQgeD0iNTY1LjIiIHk9IjEzMS40IiBmb250LXNpemU9IjExIiBmaWxsPSIjY2JkNWUxIj5DPC90ZXh0Pjxwb2x5Z29uIHBvaW50cz0iNzI1LjAsNDAzLjQgNzY1LjgsNDAzLjQgNzY1LjgsMzk2LjYgNzI1LjAsMzk2LjYiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzE1ODAzZCIgc3Ryb2tlLXdpZHRoPSIwLjkiLz48cG9seWdvbiBwb2ludHM9Ijg0Mi4wLDMzMi4wIDg0Ni4wLDMzMi4wIDg0Ni4wLDMwMS40IDg0Mi4wLDMwMS40IiBmaWxsPSJub25lIiBzdHJva2U9IiMxNTgwM2QiIHN0cm9rZS13aWR0aD0iMC45Ii8+PHBvbHlnb24gcG9pbnRzPSI3NDIuMCwyNjYuMCA3NzIuNiwyNjYuMCA3NzIuNiwyNjIuMCA3NDIuMCwyNjIuMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMTU4MDNkIiBzdHJva2Utd2lkdGg9IjAuOSIvPjxwb2x5Z29uIHBvaW50cz0iODc4LjAsMjY2LjAgOTA1LjIsMjY2LjAgOTA1LjIsMjYyLjAgODc4LjAsMjYyLjAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzE1ODAzZCIgc3Ryb2tlLXdpZHRoPSIwLjkiLz48cG9seWdvbiBwb2ludHM9IjY5MS4wLDEzMS40IDc1Mi4yLDEzMS40IDc1Mi4yLDEyNC42IDY5MS4wLDEyNC42IiBmaWxsPSJub25lIiBzdHJva2U9IiMxZDRlZDgiIHN0cm9rZS13aWR0aD0iMC45Ii8+PHBvbHlnb24gcG9pbnRzPSI5MTIuMCwxMzEuNCA5NjMuMCwxMzEuNCA5NjMuMCwxMjQuNiA5MTIuMCwxMjQuNiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMWQ0ZWQ4IiBzdHJva2Utd2lkdGg9IjAuOSIvPjxwb2x5Z29uIHBvaW50cz0iMTA0NC42LDM0OS4wIDEwNTEuNCwzNDkuMCAxMDUxLjQsMjk4LjAgMTA0NC42LDI5OC4wIiBmaWxsPSJub25lIiBzdHJva2U9IiMxZDRlZDgiIHN0cm9rZS13aWR0aD0iMC45Ii8+PHBvbHlnb24gcG9pbnRzPSI3NzYuMCwxMzEuNCA4MTYuOCwxMzEuNCA4MTYuOCwxMjQuNiA3NzYuMCwxMjQuNiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMWQ0ZWQ4IiBzdHJva2Utd2lkdGg9IjAuOSIvPjxwb2x5Z29uIHBvaW50cz0iOTU2LjIsMjUzLjggMTAzNy44LDI1My44IDEwMzcuOCwxMzguMiA5NTYuMiwxMzguMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjN2MzYWVkIiBzdHJva2Utd2lkdGg9IjAuOSIvPjx0ZXh0IHg9IjcyNS4wIiB5PSIzMzIuMCIgZm9udC1zaXplPSIxMyIgZmlsbD0iIzU3NjA2YSI+5a6i5buzPC90ZXh0Pjx0ZXh0IHg9IjkxMi4wIiB5PSIzMzIuMCIgZm9udC1zaXplPSIxMyIgZmlsbD0iIzU3NjA2YSI+5pu45oi/PC90ZXh0Pjx0ZXh0IHg9IjcyNS4wIiB5PSIxOTYuMCIgZm9udC1zaXplPSIxMyIgZmlsbD0iIzU3NjA2YSI+5Li76Iel5a6kPC90ZXh0Pjx0ZXh0IHg9Ijg4OC4yIiB5PSIxOTYuMCIgZm9udC1zaXplPSIxMyIgZmlsbD0iIzU3NjA2YSI+5rW05a6kPC90ZXh0Pjx0ZXh0IHg9Ijk4MC4wIiB5PSIxOTYuMCIgZm9udC1zaXplPSIxMyIgZmlsbD0iIzU3NjA2YSI+5qiT5qKv6ZaTPC90ZXh0PjxsaW5lIHgxPSI2NDAuMCIgeTE9Ijg3LjIiIHgyPSIxMDQ4LjAiIHkyPSI4Ny4yIiBzdHJva2U9IiNiOTFjMWMiIHN0cm9rZS13aWR0aD0iMC45Ii8+PHRleHQgeD0iODQ0LjAiIHk9Ijg0LjUiIGZvbnQtc2l6ZT0iOSIgZmlsbD0iI2I5MWMxYyI+MTIwMDA8L3RleHQ+PGxpbmUgeDE9IjY0MC4wIiB5MT0iMTA3LjYiIHgyPSI4NDQuMCIgeTI9IjEwNy42IiBzdHJva2U9IiNiOTFjMWMiIHN0cm9rZS13aWR0aD0iMC45Ii8+PHRleHQgeD0iNzQyLjAiIHk9IjEwNC45IiBmb250LXNpemU9IjkiIGZpbGw9IiNiOTFjMWMiPjYwMDA8L3RleHQ+PGxpbmUgeDE9Ijg0NC4wIiB5MT0iMTA3LjYiIHgyPSIxMDQ4LjAiIHkyPSIxMDcuNiIgc3Ryb2tlPSIjYjkxYzFjIiBzdHJva2Utd2lkdGg9IjAuOSIvPjx0ZXh0IHg9Ijk0Ni4wIiB5PSIxMDQuOSIgZm9udC1zaXplPSI5IiBmaWxsPSIjYjkxYzFjIj42MDAwPC90ZXh0PjxsaW5lIHgxPSI1OTkuMiIgeTE9IjQwMC4wIiB4Mj0iNTk5LjIiIHkyPSIxMjguMCIgc3Ryb2tlPSIjYjkxYzFjIiBzdHJva2Utd2lkdGg9IjAuOSIvPjx0ZXh0IHg9IjU4Mi4yIiB5PSIyNjQuMCIgZm9udC1zaXplPSI5IiBmaWxsPSIjYjkxYzFjIj44MDAwPC90ZXh0PjxyZWN0IHg9Ijc3NC4zIiB5PSIxMDQuMiIgd2lkdGg9IjQ0LjIiIGhlaWdodD0iNDcuNiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMTU4MDNkIiBzdHJva2Utd2lkdGg9IjIuMiIgc3Ryb2tlLWRhc2hhcnJheT0iNiA0IiByeD0iNCIvPjxyZWN0IHg9IjM4OS4yIiB5PSIyNDIuMiIgd2lkdGg9IjExMi4yIiBoZWlnaHQ9IjQ3LjYiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2I5MWMxYyIgc3Ryb2tlLXdpZHRoPSIyLjIiIHN0cm9rZS1kYXNoYXJyYXk9IjYgNCIgcng9IjQiLz48cmVjdCB4PSIzODkuMiIgeT0iMjM4LjIiIHdpZHRoPSIxMTIuMiIgaGVpZ2h0PSI0Ny42IiBmaWxsPSJub25lIiBzdHJva2U9IiNiOTFjMWMiIHN0cm9rZS13aWR0aD0iMi4yIiBzdHJva2UtZGFzaGFycmF5PSI2IDQiIHJ4PSI0Ii8+PHJlY3QgeD0iODg5LjkiIHk9IjMwOC4yIiB3aWR0aD0iNDQuMiIgaGVpZ2h0PSI0Ny42IiBmaWxsPSJub25lIiBzdHJva2U9IiNjMjQxMGMiIHN0cm9rZS13aWR0aD0iMi4yIiBzdHJva2UtZGFzaGFycmF5PSI2IDQiIHJ4PSI0Ii8+PHJlY3QgeD0iNzM1LjIiIHk9IjI0MC4yIiB3aWR0aD0iNDQuMiIgaGVpZ2h0PSI0Ny42IiBmaWxsPSJub25lIiBzdHJva2U9IiNjMjQxMGMiIHN0cm9rZS13aWR0aD0iMi4yIiBzdHJva2UtZGFzaGFycmF5PSI2IDQiIHJ4PSI0Ii8+PHJlY3QgeD0iOTAiIHk9IjQ1OCIgd2lkdGg9IjI2IiBoZWlnaHQ9IjE2IiBmaWxsPSJub25lIiBzdHJva2U9IiMxNTgwM2QiIHN0cm9rZS13aWR0aD0iMi4yIiBzdHJva2UtZGFzaGFycmF5PSI2IDQiIHJ4PSIzIi8+PHRleHQgeD0iMTI0IiB5PSI0NzEiIGZvbnQtc2l6ZT0iMTQiIGZpbGw9IiMxZjIzMjgiPuaWsOWinjwvdGV4dD48cmVjdCB4PSIyNTAiIHk9IjQ1OCIgd2lkdGg9IjI2IiBoZWlnaHQ9IjE2IiBmaWxsPSJub25lIiBzdHJva2U9IiNiOTFjMWMiIHN0cm9rZS13aWR0aD0iMi4yIiBzdHJva2UtZGFzaGFycmF5PSI2IDQiIHJ4PSIzIi8+PHRleHQgeD0iMjg0IiB5PSI0NzEiIGZvbnQtc2l6ZT0iMTQiIGZpbGw9IiMxZjIzMjgiPuWIqumZpDwvdGV4dD48cmVjdCB4PSI0MTAiIHk9IjQ1OCIgd2lkdGg9IjI2IiBoZWlnaHQ9IjE2IiBmaWxsPSJub25lIiBzdHJva2U9IiNjMjQxMGMiIHN0cm9rZS13aWR0aD0iMi4yIiBzdHJva2UtZGFzaGFycmF5PSI2IDQiIHJ4PSIzIi8+PHRleHQgeD0iNDQ0IiB5PSI0NzEiIGZvbnQtc2l6ZT0iMTQiIGZpbGw9IiMxZjIzMjgiPuS/ruaUuTwvdGV4dD48dGV4dCB4PSI1ODAiIHk9IjQ3MSIgZm9udC1zaXplPSIxMyIgZmlsbD0iIzU3NjA2YSI+Y29tcGFyZV9keGYucHkg5a+m6Zqb6Ly45Ye677ya5paw5aKeIDHjgIHliKrpmaQgMuOAgeS/ruaUuSAz77yI5Y+mIDEg562G54K65ZyW5qGG54mI5qyh5paH5a2X77yJPC90ZXh0Pjwvc3ZnPg==" alt="A、B 兩版平面圖並排，綠框新增窗、紅框刪除隔間、橙框門移位與室名修改" loading="lazy"><figcaption><b>圖 A-2</b>A1-01 版本差異</figcaption></figure>
+<figure><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAwIDIxNSIgd2lkdGg9IjEwMDAiIGhlaWdodD0iMjE1IiBmb250LWZhbWlseT0iJ05vdG8gU2FucyBUQycsJ01pY3Jvc29mdCBKaGVuZ0hlaScsJ1BpbmdGYW5nIFRDJywnSGVpdGkgVEMnLHNhbnMtc2VyaWYiPjxyZWN0IHdpZHRoPSIxMDAwIiBoZWlnaHQ9IjIxNSIgcng9IjEwIiBmaWxsPSIjMWUxZTFlIi8+PHJlY3Qgd2lkdGg9IjEwMDAiIGhlaWdodD0iMzQiIHJ4PSIxMCIgZmlsbD0iIzJkMmQyZCIvPjxyZWN0IHk9IjI0IiB3aWR0aD0iMTAwMCIgaGVpZ2h0PSIxMCIgZmlsbD0iIzJkMmQyZCIvPjxjaXJjbGUgY3g9IjIwIiBjeT0iMTciIHI9IjYiIGZpbGw9IiNmZjVmNTciLz48Y2lyY2xlIGN4PSI0MCIgY3k9IjE3IiByPSI2IiBmaWxsPSIjZmViYzJlIi8+PGNpcmNsZSBjeD0iNjAiIGN5PSIxNyIgcj0iNiIgZmlsbD0iIzI4Yzg0MCIvPjx0ZXh0IHg9IjUwMC4wIiB5PSIyMiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1zaXplPSIxMyIgZmlsbD0iI2JiYiI+54mI5pys5q+U5bCN6IiH6YCy5bqm57Wx6KiIPC90ZXh0Pjx0ZXh0IHg9IjE4IiB5PSI1OCIgZm9udC1mYW1pbHk9IidDYXNjYWRpYSBNb25vJywnQ29uc29sYXMnLCdOb3RvIFNhbnMgTW9ubyBDSksgVEMnLCdNZW5sbycsbW9ub3NwYWNlIiBmb250LXNpemU9IjE0IiBmaWxsPSIjN2VlNzg3IiB4bWw6c3BhY2U9InByZXNlcnZlIj4kIHB5dGhvbjMgc2NyaXB0cy9jb21wYXJlX2R4Zi5weSBleGFtcGxlcy9zYW1wbGUtaG91c2UgMDBfY2FkL0ExLTAxX0EuZHhmIDAwX2NhZC9BMS0wMV9CLmR4ZiBcPC90ZXh0Pjx0ZXh0IHg9IjE4IiB5PSI3OSIgZm9udC1mYW1pbHk9IidDYXNjYWRpYSBNb25vJywnQ29uc29sYXMnLCdOb3RvIFNhbnMgTW9ubyBDSksgVEMnLCdNZW5sbycsbW9ub3NwYWNlIiBmb250LXNpemU9IjE0IiBmaWxsPSIjZTZlNmU2IiB4bWw6c3BhY2U9InByZXNlcnZlIj4gICAgLS1kcmF3aW5nIEExLTAxIC0tZnJvbSBBIC0tdG8gQjwvdGV4dD48dGV4dCB4PSIxOCIgeT0iMTAwIiBmb250LWZhbWlseT0iJ0Nhc2NhZGlhIE1vbm8nLCdDb25zb2xhcycsJ05vdG8gU2FucyBNb25vIENKSyBUQycsJ01lbmxvJyxtb25vc3BhY2UiIGZvbnQtc2l6ZT0iMTQiIGZpbGw9IiNlNmU2ZTYiIHhtbDpzcGFjZT0icHJlc2VydmUiPkExLTAxIEHihpJC77ya5paw5aKeIDHjgIHliKrpmaQgMuOAgeS/ruaUuSAz77yIZXhhbXBsZXMvc2FtcGxlLWhvdXNlLzA1X2NvbXBhcmUvY2hhbmdlX0ExLTAxX0EtQi5tZO+8iTwvdGV4dD48dGV4dCB4PSIxOCIgeT0iMTIxIiBmb250LWZhbWlseT0iJ0Nhc2NhZGlhIE1vbm8nLCdDb25zb2xhcycsJ05vdG8gU2FucyBNb25vIENKSyBUQycsJ01lbmxvJyxtb25vc3BhY2UiIGZvbnQtc2l6ZT0iMTQiIGZpbGw9IiM3ZWU3ODciIHhtbDpzcGFjZT0icHJlc2VydmUiPiQgcHl0aG9uMyBzY3JpcHRzL3N0YXR1c19yZXBvcnQucHkgZXhhbXBsZXMvc2FtcGxlLWhvdXNlIC0tdG9kYXkgMjAyNi0wNi0xMDwvdGV4dD48dGV4dCB4PSIxOCIgeT0iMTQyIiBmb250LWZhbWlseT0iJ0Nhc2NhZGlhIE1vbm8nLCdDb25zb2xhcycsJ05vdG8gU2FucyBNb25vIENKSyBUQycsJ01lbmxvJyxtb25vc3BhY2UiIGZvbnQtc2l6ZT0iMTQiIGZpbGw9IiNlNmU2ZTYiIHhtbDpzcGFjZT0icHJlc2VydmUiPuW3peS9nOaLhuino++8muW3peS9nCA3IOmgheOAgeWujOaIkCAz44CB6YC+5pyfIDLvvJvplpjploAg6YCa6YGOPC90ZXh0Pjx0ZXh0IHg9IjE4IiB5PSIxNjMiIGZvbnQtZmFtaWx5PSInQ2FzY2FkaWEgTW9ubycsJ0NvbnNvbGFzJywnTm90byBTYW5zIE1vbm8gQ0pLIFRDJywnTWVubG8nLG1vbm9zcGFjZSIgZm9udC1zaXplPSIxNCIgZmlsbD0iI2U2ZTZlNiIgeG1sOnNwYWNlPSJwcmVzZXJ2ZSI+5a+p5p+l5oSP6KaL77ya5oSP6KaLIDQg5YmH44CB57WQ5qGI546HIDEwMCXvvJvplpjploAg6YCa6YGOPC90ZXh0Pjx0ZXh0IHg9IjE4IiB5PSIxODQiIGZvbnQtZmFtaWx5PSInQ2FzY2FkaWEgTW9ubycsJ0NvbnNvbGFzJywnTm90byBTYW5zIE1vbm8gQ0pLIFRDJywnTWVubG8nLG1vbm9zcGFjZSIgZm9udC1zaXplPSIxNCIgZmlsbD0iI2U2ZTZlNiIgeG1sOnNwYWNlPSJwcmVzZXJ2ZSI+54mI5pys5q+U5bCN77ya6K6K5pu0IDYg562G44CB5b6F6KSH5qC4IDDvvJvplpjploAg6YCa6YGOPC90ZXh0Pjwvc3ZnPg==" alt="終端機畫面：compare_dxf.py 與 status_report.py 的輸出" loading="lazy"><figcaption><b>圖 A-3</b>比對與進度統計的指令輸出</figcaption></figure>
+<p>B 版重新分類後，牆長由 59.6 m 降為 56.7 m（拆除 2.9 m 隔間），門窗由 7 樘增為 8 樘；變更單 CR-01 經林建築師核定，專案升為 v2。</p>
+<h3 id="sA-5"><span class="n">A.5</span>圖號檢核</h3>
+<figure><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAwIDE5NCIgd2lkdGg9IjEwMDAiIGhlaWdodD0iMTk0IiBmb250LWZhbWlseT0iJ05vdG8gU2FucyBUQycsJ01pY3Jvc29mdCBKaGVuZ0hlaScsJ1BpbmdGYW5nIFRDJywnSGVpdGkgVEMnLHNhbnMtc2VyaWYiPjxyZWN0IHdpZHRoPSIxMDAwIiBoZWlnaHQ9IjE5NCIgcng9IjEwIiBmaWxsPSIjMWUxZTFlIi8+PHJlY3Qgd2lkdGg9IjEwMDAiIGhlaWdodD0iMzQiIHJ4PSIxMCIgZmlsbD0iIzJkMmQyZCIvPjxyZWN0IHk9IjI0IiB3aWR0aD0iMTAwMCIgaGVpZ2h0PSIxMCIgZmlsbD0iIzJkMmQyZCIvPjxjaXJjbGUgY3g9IjIwIiBjeT0iMTciIHI9IjYiIGZpbGw9IiNmZjVmNTciLz48Y2lyY2xlIGN4PSI0MCIgY3k9IjE3IiByPSI2IiBmaWxsPSIjZmViYzJlIi8+PGNpcmNsZSBjeD0iNjAiIGN5PSIxNyIgcj0iNiIgZmlsbD0iIzI4Yzg0MCIvPjx0ZXh0IHg9IjUwMC4wIiB5PSIyMiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1zaXplPSIxMyIgZmlsbD0iI2JiYiI+5ZyW6Jmf5qqi5qC477ya5L+u5q2j5YmN5pOL5LiL6YeN6Jmf6IiH6Lez6Jmf77yM5L+u5q2j5b6M6YCa6YGOPC90ZXh0Pjx0ZXh0IHg9IjE4IiB5PSI1OCIgZm9udC1mYW1pbHk9IidDYXNjYWRpYSBNb25vJywnQ29uc29sYXMnLCdOb3RvIFNhbnMgTW9ubyBDSksgVEMnLCdNZW5sbycsbW9ub3NwYWNlIiBmb250LXNpemU9IjE0IiBmaWxsPSIjN2VlNzg3IiB4bWw6c3BhY2U9InByZXNlcnZlIj4kIHB5dGhvbjMgc2NyaXB0cy9jaGVja19udW1iZXJpbmcucHkgZXhhbXBsZXMvc2FtcGxlLWhvdXNlPC90ZXh0Pjx0ZXh0IHg9IjE4IiB5PSI3OSIgZm9udC1mYW1pbHk9IidDYXNjYWRpYSBNb25vJywnQ29uc29sYXMnLCdOb3RvIFNhbnMgTW9ubyBDSksgVEMnLCdNZW5sbycsbW9ub3NwYWNlIiBmb250LXNpemU9IjE0IiBmaWxsPSIjZmY3YjcyIiB4bWw6c3BhY2U9InByZXNlcnZlIj5b6Zi75pOLXSBBMS0wMyAg6YeN6Jmf77yI56ysIDTjgIE1IOWIl++8iTwvdGV4dD48dGV4dCB4PSIxOCIgeT0iMTAwIiBmb250LWZhbWlseT0iJ0Nhc2NhZGlhIE1vbm8nLCdDb25zb2xhcycsJ05vdG8gU2FucyBNb25vIENKSyBUQycsJ01lbmxvJyxtb25vc3BhY2UiIGZvbnQtc2l6ZT0iMTQiIGZpbGw9IiNmZmE2NTciIHhtbDpzcGFjZT0icHJlc2VydmUiPlvph43opoFdIEExLSogIOe8uuiZn++8mkExLTA0PC90ZXh0Pjx0ZXh0IHg9IjE4IiB5PSIxMjEiIGZvbnQtZmFtaWx5PSInQ2FzY2FkaWEgTW9ubycsJ0NvbnNvbGFzJywnTm90byBTYW5zIE1vbm8gQ0pLIFRDJywnTWVubG8nLG1vbm9zcGFjZSIgZm9udC1zaXplPSIxNCIgZmlsbD0iIzc5YzBmZiIgeG1sOnNwYWNlPSJwcmVzZXJ2ZSI+5qqi5qC4IDUg5by15ZyW77ya6Zi75pOLIDHjgIHph43opoEgMeOAgeW7uuitsCAw77yIZXhhbXBsZXMvc2FtcGxlLWhvdXNlLzA3X251bWJlcmluZy9udW1iZXJpbmdfcmVwb3J0LmNzdu+8iTwvdGV4dD48dGV4dCB4PSIxOCIgeT0iMTQyIiBmb250LWZhbWlseT0iJ0Nhc2NhZGlhIE1vbm8nLCdDb25zb2xhcycsJ05vdG8gU2FucyBNb25vIENKSyBUQycsJ01lbmxvJyxtb25vc3BhY2UiIGZvbnQtc2l6ZT0iMTQiIGZpbGw9IiM3ZWU3ODciIHhtbDpzcGFjZT0icHJlc2VydmUiPiQgcHl0aG9uMyBzY3JpcHRzL2NoZWNrX251bWJlcmluZy5weSBleGFtcGxlcy9zYW1wbGUtaG91c2U8L3RleHQ+PHRleHQgeD0iMTgiIHk9IjE2MyIgZm9udC1mYW1pbHk9IidDYXNjYWRpYSBNb25vJywnQ29uc29sYXMnLCdOb3RvIFNhbnMgTW9ubyBDSksgVEMnLCdNZW5sbycsbW9ub3NwYWNlIiBmb250LXNpemU9IjE0IiBmaWxsPSIjNzljMGZmIiB4bWw6c3BhY2U9InByZXNlcnZlIj7mqqLmoLggNSDlvLXlnJbvvJrpmLvmk4sgMOOAgemHjeimgSAw44CB5bu66K2wIDDvvIhleGFtcGxlcy9zYW1wbGUtaG91c2UvMDdfbnVtYmVyaW5nL251bWJlcmluZ19yZXBvcnQuY3N277yJPC90ZXh0Pjwvc3ZnPg==" alt="終端機畫面：第一次檢核阻擋 1、重要 1，修正後阻擋 0、重要 0" loading="lazy"><figcaption><b>圖 A-4</b>圖號檢核修正前後</figcaption></figure>
+<p>第一版圖面清單把結構剖面誤編為 A1-03（與建築剖面重號），樓梯詳圖編為 A1-05（跳過 A1-04）。改為 S1-01 與 A1-04 後通過。</p>
+<h3 id="sA-6"><span class="n">A.6</span>成果與自行重現</h3>
+<figure><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA3OTAgNDc0IiB3aWR0aD0iNzkwIiBoZWlnaHQ9IjQ3NCIgZm9udC1mYW1pbHk9IidOb3RvIFNhbnMgVEMnLCdNaWNyb3NvZnQgSmhlbmdIZWknLCdQaW5nRmFuZyBUQycsJ0hlaXRpIFRDJyxzYW5zLXNlcmlmIj48cmVjdCB3aWR0aD0iNzkwIiBoZWlnaHQ9IjQ3NCIgZmlsbD0iI2ZmZmZmZiIvPjx0ZXh0IHg9IjIwIiB5PSIzNCIgZm9udC1zaXplPSIxNyIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iIzFmMjMyOCI+6YCy5bqm55yL5p2/44CA56S656+E5LiJ5bGkIFJDIOS9j+WuheaWsOW7uuW3peeoi++8iOiZm+aTrOahiOS+i++8ieOAgOeJiOacrCB2MjwvdGV4dD48cmVjdCB4PSIyMCIgeT0iNTIiIHdpZHRoPSI3NTAiIGhlaWdodD0iMzQiIGZpbGw9IiNlZWYyZmYiIHN0cm9rZT0iI2M5YzJiNCIvPjx0ZXh0IHg9IjMwIiB5PSI3NCIgZm9udC1zaXplPSIxNCIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iIzFmMjMyOCI+6ZqO5q61PC90ZXh0Pjx0ZXh0IHg9IjI2MCIgeT0iNzQiIGZvbnQtc2l6ZT0iMTQiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiMxZjIzMjgiPuaKgOiDvTwvdGV4dD48dGV4dCB4PSI0MzAiIHk9Ijc0IiBmb250LXNpemU9IjE0IiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjMWYyMzI4Ij7ni4DmhYs8L3RleHQ+PHRleHQgeD0iNTIwIiB5PSI3NCIgZm9udC1zaXplPSIxNCIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iIzFmMjMyOCI+5pyA5b6M5Lqk5o6lPC90ZXh0PjxyZWN0IHg9IjIwIiB5PSI4NiIgd2lkdGg9Ijc1MCIgaGVpZ2h0PSIzNCIgZmlsbD0iI2ZmZiIgc3Ryb2tlPSIjYzljMmI0Ii8+PHRleHQgeD0iMzAiIHk9IjEwOCIgZm9udC1zaXplPSIxNCIgZm9udC13ZWlnaHQ9IjQwMCIgZmlsbD0iIzFmMjMyOCI+5ZyW6Z2i6LOH6KiK5pO35Y+WPC90ZXh0Pjx0ZXh0IHg9IjI2MCIgeT0iMTA4IiBmb250LXNpemU9IjE0IiBmb250LXdlaWdodD0iNDAwIiBmaWxsPSIjMWYyMzI4Ij5hcmNoLWV4dHJhY3Q8L3RleHQ+PHRleHQgeD0iNDMwIiB5PSIxMDgiIGZvbnQtc2l6ZT0iMTQiIGZvbnQtd2VpZ2h0PSI0MDAiIGZpbGw9IiMxNTgwM2QiPuWujOaIkDwvdGV4dD48dGV4dCB4PSI1MjAiIHk9IjEwOCIgZm9udC1zaXplPSIxNCIgZm9udC13ZWlnaHQ9IjQwMCIgZmlsbD0iIzFmMjMyOCI+MjAyNi0wNi0xMCDihpIgY2xhc3NpZnk8L3RleHQ+PHJlY3QgeD0iMjAiIHk9IjEyMCIgd2lkdGg9Ijc1MCIgaGVpZ2h0PSIzNCIgZmlsbD0iI2ZhZjdmMCIgc3Ryb2tlPSIjYzljMmI0Ii8+PHRleHQgeD0iMzAiIHk9IjE0MiIgZm9udC1zaXplPSIxNCIgZm9udC13ZWlnaHQ9IjQwMCIgZmlsbD0iIzFmMjMyOCI+Q0FEIOani+S7tuWIhumhnjwvdGV4dD48dGV4dCB4PSIyNjAiIHk9IjE0MiIgZm9udC1zaXplPSIxNCIgZm9udC13ZWlnaHQ9IjQwMCIgZmlsbD0iIzFmMjMyOCI+YXJjaC1jbGFzc2lmeTwvdGV4dD48dGV4dCB4PSI0MzAiIHk9IjE0MiIgZm9udC1zaXplPSIxNCIgZm9udC13ZWlnaHQ9IjQwMCIgZmlsbD0iIzE1ODAzZCI+5a6M5oiQPC90ZXh0Pjx0ZXh0IHg9IjUyMCIgeT0iMTQyIiBmb250LXNpemU9IjE0IiBmb250LXdlaWdodD0iNDAwIiBmaWxsPSIjMWYyMzI4Ij4yMDI2LTA2LTEwIOKGkiBjYXRhbG9nPC90ZXh0PjxyZWN0IHg9IjIwIiB5PSIxNTQiIHdpZHRoPSI3NTAiIGhlaWdodD0iMzQiIGZpbGw9IiNmZmYiIHN0cm9rZT0iI2M5YzJiNCIvPjx0ZXh0IHg9IjMwIiB5PSIxNzYiIGZvbnQtc2l6ZT0iMTQiIGZvbnQtd2VpZ2h0PSI0MDAiIGZpbGw9IiMxZjIzMjgiPuioreioiOW3peS9nOaLhuinozwvdGV4dD48dGV4dCB4PSIyNjAiIHk9IjE3NiIgZm9udC1zaXplPSIxNCIgZm9udC13ZWlnaHQ9IjQwMCIgZmlsbD0iIzFmMjMyOCI+YXJjaC10YXNrczwvdGV4dD48dGV4dCB4PSI0MzAiIHk9IjE3NiIgZm9udC1zaXplPSIxNCIgZm9udC13ZWlnaHQ9IjQwMCIgZmlsbD0iIzE1ODAzZCI+5a6M5oiQPC90ZXh0Pjx0ZXh0IHg9IjUyMCIgeT0iMTc2IiBmb250LXNpemU9IjE0IiBmb250LXdlaWdodD0iNDAwIiBmaWxsPSIjMWYyMzI4Ij4yMDI2LTA2LTEwIOKGkiBwcmVzZW50PC90ZXh0PjxyZWN0IHg9IjIwIiB5PSIxODgiIHdpZHRoPSI3NTAiIGhlaWdodD0iMzQiIGZpbGw9IiNmYWY3ZjAiIHN0cm9rZT0iI2M5YzJiNCIvPjx0ZXh0IHg9IjMwIiB5PSIyMTAiIGZvbnQtc2l6ZT0iMTQiIGZvbnQtd2VpZ2h0PSI0MDAiIGZpbGw9IiMxZjIzMjgiPuWvqeafpeaEj+imi+iIh+Wclumdouiou+iomOW9meaVtDwvdGV4dD48dGV4dCB4PSIyNjAiIHk9IjIxMCIgZm9udC1zaXplPSIxNCIgZm9udC13ZWlnaHQ9IjQwMCIgZmlsbD0iIzFmMjMyOCI+YXJjaC1yZXZpZXc8L3RleHQ+PHRleHQgeD0iNDMwIiB5PSIyMTAiIGZvbnQtc2l6ZT0iMTQiIGZvbnQtd2VpZ2h0PSI0MDAiIGZpbGw9IiMxNTgwM2QiPuWujOaIkDwvdGV4dD48dGV4dCB4PSI1MjAiIHk9IjIxMCIgZm9udC1zaXplPSIxNCIgZm9udC13ZWlnaHQ9IjQwMCIgZmlsbD0iIzFmMjMyOCI+MjAyNi0wNi0xMCDihpIgY29tcGFyZTwvdGV4dD48cmVjdCB4PSIyMCIgeT0iMjIyIiB3aWR0aD0iNzUwIiBoZWlnaHQ9IjM0IiBmaWxsPSIjZmZmIiBzdHJva2U9IiNjOWMyYjQiLz48dGV4dCB4PSIzMCIgeT0iMjQ0IiBmb250LXNpemU9IjE0IiBmb250LXdlaWdodD0iNDAwIiBmaWxsPSIjMWYyMzI4Ij7lnJbpnaLniYjmnKzlt67nlbDmr5TlsI08L3RleHQ+PHRleHQgeD0iMjYwIiB5PSIyNDQiIGZvbnQtc2l6ZT0iMTQiIGZvbnQtd2VpZ2h0PSI0MDAiIGZpbGw9IiMxZjIzMjgiPmFyY2gtY29tcGFyZTwvdGV4dD48dGV4dCB4PSI0MzAiIHk9IjI0NCIgZm9udC1zaXplPSIxNCIgZm9udC13ZWlnaHQ9IjQwMCIgZmlsbD0iIzE1ODAzZCI+5a6M5oiQPC90ZXh0Pjx0ZXh0IHg9IjUyMCIgeT0iMjQ0IiBmb250LXNpemU9IjE0IiBmb250LXdlaWdodD0iNDAwIiBmaWxsPSIjMWYyMzI4Ij4yMDI2LTA2LTEwIOKGkiBwcmVzZW50PC90ZXh0PjxyZWN0IHg9IjIwIiB5PSIyNTYiIHdpZHRoPSI3NTAiIGhlaWdodD0iMzQiIGZpbGw9IiNmYWY3ZjAiIHN0cm9rZT0iI2M5YzJiNCIvPjx0ZXh0IHg9IjMwIiB5PSIyNzgiIGZvbnQtc2l6ZT0iMTQiIGZvbnQtd2VpZ2h0PSI0MDAiIGZpbGw9IiMxZjIzMjgiPuani+S7tuizh+aWmeW6q+aPj+i/sOeUn+aIkDwvdGV4dD48dGV4dCB4PSIyNjAiIHk9IjI3OCIgZm9udC1zaXplPSIxNCIgZm9udC13ZWlnaHQ9IjQwMCIgZmlsbD0iIzFmMjMyOCI+YXJjaC1jYXRhbG9nPC90ZXh0Pjx0ZXh0IHg9IjQzMCIgeT0iMjc4IiBmb250LXNpemU9IjE0IiBmb250LXdlaWdodD0iNDAwIiBmaWxsPSIjMTU4MDNkIj7lrozmiJA8L3RleHQ+PHRleHQgeD0iNTIwIiB5PSIyNzgiIGZvbnQtc2l6ZT0iMTQiIGZvbnQtd2VpZ2h0PSI0MDAiIGZpbGw9IiMxZjIzMjgiPjIwMjYtMDYtMTAg4oaSIHNwZWM8L3RleHQ+PHJlY3QgeD0iMjAiIHk9IjI5MCIgd2lkdGg9Ijc1MCIgaGVpZ2h0PSIzNCIgZmlsbD0iI2ZmZiIgc3Ryb2tlPSIjYzljMmI0Ii8+PHRleHQgeD0iMzAiIHk9IjMxMiIgZm9udC1zaXplPSIxNCIgZm9udC13ZWlnaHQ9IjQwMCIgZmlsbD0iIzFmMjMyOCI+5ZyW6Z2i57eo6Jmf6KaP5YmH5qqi5qC4PC90ZXh0Pjx0ZXh0IHg9IjI2MCIgeT0iMzEyIiBmb250LXNpemU9IjE0IiBmb250LXdlaWdodD0iNDAwIiBmaWxsPSIjMWYyMzI4Ij5hcmNoLW51bWJlcmluZzwvdGV4dD48dGV4dCB4PSI0MzAiIHk9IjMxMiIgZm9udC1zaXplPSIxNCIgZm9udC13ZWlnaHQ9IjQwMCIgZmlsbD0iIzE1ODAzZCI+5a6M5oiQPC90ZXh0Pjx0ZXh0IHg9IjUyMCIgeT0iMzEyIiBmb250LXNpemU9IjE0IiBmb250LXdlaWdodD0iNDAwIiBmaWxsPSIjMWYyMzI4Ij4yMDI2LTA2LTEwIOKGkiBzcGVjPC90ZXh0PjxyZWN0IHg9IjIwIiB5PSIzMjQiIHdpZHRoPSI3NTAiIGhlaWdodD0iMzQiIGZpbGw9IiNmYWY3ZjAiIHN0cm9rZT0iI2M5YzJiNCIvPjx0ZXh0IHg9IjMwIiB5PSIzNDYiIGZvbnQtc2l6ZT0iMTQiIGZvbnQtd2VpZ2h0PSI0MDAiIGZpbGw9IiMxZjIzMjgiPuioreioiOiqquaYjuaWh+S7tue3qOijvTwvdGV4dD48dGV4dCB4PSIyNjAiIHk9IjM0NiIgZm9udC1zaXplPSIxNCIgZm9udC13ZWlnaHQ9IjQwMCIgZmlsbD0iIzFmMjMyOCI+YXJjaC1zcGVjPC90ZXh0Pjx0ZXh0IHg9IjQzMCIgeT0iMzQ2IiBmb250LXNpemU9IjE0IiBmb250LXdlaWdodD0iNDAwIiBmaWxsPSIjMTU4MDNkIj7lrozmiJA8L3RleHQ+PHRleHQgeD0iNTIwIiB5PSIzNDYiIGZvbnQtc2l6ZT0iMTQiIGZvbnQtd2VpZ2h0PSI0MDAiIGZpbGw9IiMxZjIzMjgiPjIwMjYtMDYtMTAg4oaSIHByZXNlbnQ8L3RleHQ+PHJlY3QgeD0iMjAiIHk9IjM1OCIgd2lkdGg9Ijc1MCIgaGVpZ2h0PSIzNCIgZmlsbD0iI2ZmZiIgc3Ryb2tlPSIjYzljMmI0Ii8+PHRleHQgeD0iMzAiIHk9IjM4MCIgZm9udC1zaXplPSIxNCIgZm9udC13ZWlnaHQ9IjQwMCIgZmlsbD0iIzFmMjMyOCI+6Kit6KiI6LOH5paZ5qqi57SiPC90ZXh0Pjx0ZXh0IHg9IjI2MCIgeT0iMzgwIiBmb250LXNpemU9IjE0IiBmb250LXdlaWdodD0iNDAwIiBmaWxsPSIjMWYyMzI4Ij5hcmNoLXNlYXJjaDwvdGV4dD48dGV4dCB4PSI0MzAiIHk9IjM4MCIgZm9udC1zaXplPSIxNCIgZm9udC13ZWlnaHQ9IjQwMCIgZmlsbD0iIzE1ODAzZCI+5a6M5oiQPC90ZXh0Pjx0ZXh0IHg9IjUyMCIgeT0iMzgwIiBmb250LXNpemU9IjE0IiBmb250LXdlaWdodD0iNDAwIiBmaWxsPSIjMWYyMzI4Ij4yMDI2LTA2LTEwIOKGkiBwcmVzZW50PC90ZXh0PjxyZWN0IHg9IjIwIiB5PSIzOTIiIHdpZHRoPSI3NTAiIGhlaWdodD0iMzQiIGZpbGw9IiNmYWY3ZjAiIHN0cm9rZT0iI2M5YzJiNCIvPjx0ZXh0IHg9IjMwIiB5PSI0MTQiIGZvbnQtc2l6ZT0iMTQiIGZvbnQtd2VpZ2h0PSI0MDAiIGZpbGw9IiMxZjIzMjgiPuewoeWgseiIh+aIkOaenOW9meaVtDwvdGV4dD48dGV4dCB4PSIyNjAiIHk9IjQxNCIgZm9udC1zaXplPSIxNCIgZm9udC13ZWlnaHQ9IjQwMCIgZmlsbD0iIzFmMjMyOCI+YXJjaC1wcmVzZW50PC90ZXh0Pjx0ZXh0IHg9IjQzMCIgeT0iNDE0IiBmb250LXNpemU9IjE0IiBmb250LXdlaWdodD0iNDAwIiBmaWxsPSIjMTU4MDNkIj7lrozmiJA8L3RleHQ+PHRleHQgeD0iNTIwIiB5PSI0MTQiIGZvbnQtc2l6ZT0iMTQiIGZvbnQtd2VpZ2h0PSI0MDAiIGZpbGw9IiMxZjIzMjgiPjIwMjYtMDYtMTAg4oaSIG9yY2hlc3RyYXRvcjwvdGV4dD48dGV4dCB4PSIyMCIgeT0iNDYwIiBmb250LXNpemU9IjEzIiBmaWxsPSIjNTc2MDZhIj7mqqLmn6XntZDmnpzvvJrpmLvmk4sgMOOAgemHjeimgSAw44CB5bu66K2wIDTvvIjos4fmlpnljaHlsLrlr7jlvoXntZDmp4voqIjnrpfmm7jmoLjlrprvvInjgILos4fmlpnlj5boh6ogZXhhbXBsZXMvc2FtcGxlLWhvdXNlL3Byb2plY3QuanNvbuOAgjwvdGV4dD48L3N2Zz4=" alt="進度看板：十個階段全部完成，各階段最後交接日期與對象" loading="lazy"><figcaption><b>圖 A-5</b>示範案進度看板</figcaption></figure>
+<p>重現指令：<code>bash examples/run_sample.sh</code>。示範案在 <code>examples/sample-house/</code>，可以直接打開各階段的 CSV 與 Markdown 對照本附錄。</p>
+
+<h2 id="sR"><span class="n">R</span>參考資料</h2>
+<ol class="refs">
+<li>Anthropic。Claude Code plugins。<a href="https://code.claude.com/docs/en/plugins" target="_blank" rel="noopener">https://code.claude.com/docs/en/plugins</a></li>
+<li>Model Context Protocol。Specification。<a href="https://modelcontextprotocol.io/" target="_blank" rel="noopener">https://modelcontextprotocol.io/</a></li>
+<li>U-C4N。autocad-mcp-pro 1.8.1。<a href="https://pypi.org/project/autocad-mcp-pro/" target="_blank" rel="noopener">https://pypi.org/project/autocad-mcp-pro/</a></li>
+<li>SzamosiMate。tapir-archicad-mcp 0.7.3。<a href="https://pypi.org/project/tapir-archicad-mcp/" target="_blank" rel="noopener">https://pypi.org/project/tapir-archicad-mcp/</a></li>
+<li>Autodesk。Revit Public MCP Server。<a href="https://help.autodesk.com/cloudhelp/ENU/ADSKMCP-RevitMcp/files/ADSKMCP_RevitMcp_revit_mcp_server_html.html" target="_blank" rel="noopener">https://help.autodesk.com/cloudhelp/ENU/ADSKMCP-RevitMcp/files/ADSKMCP_RevitMcp_revit_mcp_server_html.html</a></li>
+<li>Autodesk。AutoCAD and Civil 3D MCP server。<a href="https://help.autodesk.com/cloudhelp/ENU/ADSKMCP-AutoCADCivil3DMcp/files/ADSKMCP_AutoCADCivil3DMcp_autodesk_autocad_civil_3d_mcp_html.html" target="_blank" rel="noopener">https://help.autodesk.com/cloudhelp/ENU/ADSKMCP-AutoCADCivil3DMcp/files/ADSKMCP_AutoCADCivil3DMcp_autodesk_autocad_civil_3d_mcp_html.html</a></li>
+<li>法務部全國法規資料庫。建築技術規則建築設計施工編。<a href="https://law.moj.gov.tw/" target="_blank" rel="noopener">https://law.moj.gov.tw/</a></li>
+<li>Autodesk。DXF Reference。<a href="https://help.autodesk.com/view/OARX/2024/ENU/?guid=GUID-235B22E0-A567-4CF6-92D3-38A2306D73F3" target="_blank" rel="noopener">https://help.autodesk.com/view/OARX/2024/ENU/?guid=GUID-235B22E0-A567-4CF6-92D3-38A2306D73F3</a></li>
+</ol>
+
+<footer><span>AI土建工程應用•操作手冊　ADA-OM-2026-01</span><span>建築設計 Agent 使用說明書　版次 1.0　<a href="../report/" target="_blank" rel="noopener">技術報告</a>　<a href="https://github.com/CSChangtw/Arch_Design_Agent/blob/main/LICENSE" target="_blank" rel="noopener">MIT 授權</a></span></footer>
+</main>
+</div>
+
+<button class="fab" id="fab" aria-haspopup="dialog" aria-controls="sheet">
+  <svg class="ring" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" stroke="var(--line)"/><circle id="ring" cx="12" cy="12" r="9.5" stroke-dasharray="59.7" stroke-dashoffset="59.7" transform="rotate(-90 12 12)"/></svg>
+  目錄<span class="cur" id="fabCur"></span>
+</button>
+<div id="ov"><div class="scrim" id="scrim"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="目錄">
+  <header><span>目錄</span><button class="ibtn" id="closeSheet" aria-label="關閉">關閉</button></header>
+  <div class="body"><ul class="tocl" id="tocSheet"></ul><p style="margin:10px 12px 0"><a href="#top">回到封面</a></p></div>
+</div></div>
+<div class="lb" id="lb" role="dialog" aria-label="放大圖片"><img alt=""></div>
+
+<script>
+const $=s=>document.querySelector(s);
+document.querySelectorAll('table.cards').forEach(t=>{const h=[...t.querySelectorAll('thead th')].map(x=>x.textContent);t.querySelectorAll('tbody tr').forEach(r=>[...r.children].forEach((td,i)=>{if(!td.dataset.l&&h[i])td.dataset.l=h[i];if(td.childNodes.length>1){const w=document.createElement('span');while(td.firstChild)w.appendChild(td.firstChild);td.appendChild(w)}}))});
+// 目錄
+const heads=[...document.querySelectorAll('main h2[id],main h3[id]')];
+const tocHTML=heads.map(h=>`<li class="${h.tagName==='H3'?'l3':''}"><a href="#${h.id}" data-id="${h.id}">${h.innerHTML}</a></li>`).join('');
+$('#tocSide').innerHTML=tocHTML;
+$('#tocSheet').innerHTML=heads.filter(h=>h.tagName==='H2').map(h=>`<li><a href="#${h.id}" data-id="${h.id}">${h.innerHTML}</a></li>`).join('')
+ ;
+let curId='';
+function onScroll(){
+ const y=scrollY+innerHeight*0.25;let cur=heads[0];
+ for(const h of heads){if(h.offsetTop<=y)cur=h;else break}
+ if(cur&&cur.id!==curId){curId=cur.id;
+  document.querySelectorAll('.tocl a').forEach(a=>a.classList.toggle('on',a.dataset.id===curId));
+  const h2=cur.tagName==='H2'?cur:heads.slice(0,heads.indexOf(cur)+1).reverse().find(h=>h.tagName==='H2');
+  document.querySelectorAll('#tocSheet a').forEach(a=>a.classList.toggle('on',h2&&a.dataset.id===h2.id));
+  $('#fabCur').textContent=h2?h2.textContent.replace(/^[\dA-Z附錄\s]+/,''):'';
+  const act=$('#tocSide a.on');if(act&&act.scrollIntoViewIfNeeded)act.scrollIntoViewIfNeeded(false);
+ }
+ const max=document.documentElement.scrollHeight-innerHeight;
+ $('#ring').style.strokeDashoffset=59.7*(1-Math.min(1,scrollY/Math.max(1,max)));
+}
+addEventListener('scroll',onScroll,{passive:true});addEventListener('resize',onScroll);onScroll();
+
+// 浮標面板
+const ov=$('#ov'),fab=$('#fab');
+function openSheet(){ov.classList.add('open');document.body.style.overflow='hidden';setTimeout(()=>{const a=$('#tocSheet a.on')||$('#tocSheet a');a&&a.focus({preventScroll:true});a&&a.scrollIntoView({block:'center'})},50)}
+function closeSheet(){ov.classList.remove('open');document.body.style.overflow='';fab.focus({preventScroll:true})}
+fab.onclick=openSheet;$('#scrim').onclick=closeSheet;$('#closeSheet').onclick=closeSheet;
+$('#sheet').addEventListener('click',e=>{if(e.target.closest('a'))closeSheet()});
+
+// 搜尋
+const q=$('#q'),res=$('#results');
+const idx=[...document.querySelectorAll('main p,main li,main td,main dd,main figcaption,main summary,main .note,main h2,main h3,main details>div')]
+ .filter(e=>!e.closest('.impact')&&!e.classList.contains('vh')).map(e=>{const sec=heads.filter(h=>h.compareDocumentPosition(e)&Node.DOCUMENT_POSITION_FOLLOWING).pop();return {e,t:e.textContent.replace(/\s+/g,' ').trim(),sec}}).filter(x=>x.t);
+let sel_i=-1,hits=[];
+function esc(s){return s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}
+q.addEventListener('input',()=>{
+ const v=q.value.trim().toLowerCase();sel_i=-1;
+ if(!v){res.classList.remove('on');return}
+ const seen=new Set;hits=idx.filter(x=>x.t.toLowerCase().includes(v)).filter(x=>{if(seen.has(x.e))return false;seen.add(x.e);return true}).slice(0,12);
+ res.innerHTML=hits.length?hits.map((h,i)=>{const p=h.t.toLowerCase().indexOf(v),s=Math.max(0,p-18);
+   const snip=esc(h.t.slice(s,p))+'<mark>'+esc(h.t.slice(p,p+v.length))+'</mark>'+esc(h.t.slice(p+v.length,p+v.length+40));
+   return `<a href="#" data-i="${i}"><small>${h.sec?esc(h.sec.textContent):'封面'}</small>${s?'…':''}${snip}</a>`}).join(''):'<div class="none">找不到相符內容</div>';
+ res.classList.add('on');
+});
+function go(i){const h=hits[i];if(!h)return;const d=h.e.closest('details');if(d)d.open=true;
+ h.e.scrollIntoView({block:'center'});h.e.classList.remove('flash');void h.e.offsetWidth;h.e.classList.add('flash');res.classList.remove('on');$('#sbox').classList.remove('on')}
+res.addEventListener('click',e=>{const a=e.target.closest('a');if(a){e.preventDefault();go(+a.dataset.i)}});
+q.addEventListener('keydown',e=>{const as=[...res.querySelectorAll('a')];if(!as.length)return;
+ if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();sel_i=(sel_i+(e.key==='ArrowDown'?1:-1)+as.length)%as.length;as.forEach((a,i)=>a.classList.toggle('cur',i===sel_i))}
+ if(e.key==='Enter'){e.preventDefault();go(sel_i<0?0:sel_i)}});
+document.addEventListener('click',e=>{if(!e.target.closest('#sbox')&&!e.target.closest('#sToggle'))res.classList.remove('on')});
+$('#sToggle').onclick=()=>{const b=$('#sbox');b.classList.toggle('on');if(b.classList.contains('on'))q.focus()};
+document.addEventListener('keydown',e=>{
+ if(e.key==='/'&&document.activeElement!==q){e.preventDefault();if(innerWidth<640)$('#sbox').classList.add('on');q.focus()}
+ if(e.key==='Escape'){if(ov.classList.contains('open'))closeSheet();$('#lb').classList.remove('on');res.classList.remove('on');$('#sbox').classList.remove('on')}});
+
+// 圖片放大
+document.querySelectorAll('figure img').forEach(img=>img.onclick=()=>{const lb=$('#lb');lb.querySelector('img').src=img.src;lb.querySelector('img').alt=img.alt;lb.classList.add('on')});
+$('#lb').onclick=()=>$('#lb').classList.remove('on');
+
+// 深淺色
+const root=document.documentElement;
+root.dataset.theme=localStorage.getItem('ada-om-2026-01-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
+$('#themeBtn').onclick=()=>{root.dataset.theme=root.dataset.theme==='dark'?'light':'dark';localStorage.setItem('ada-om-2026-01-theme',root.dataset.theme)};
+
+
+
+// 工作流程：點選階段看輸入、產出、閘門；變更影響查詢
+const STAGES=[{"id": "extract", "label": "圖面資訊擷取", "gate": "圖面清單每張圖都有圖號、圖名、版次、比例；尺寸、標註、空間名稱都對應到圖號，無法辨識者標「待確認」", "inputs": ["使用者提供的圖紙（DWG／DXF／PDF）"], "outputs": ["01_extract/drawings.csv", "01_extract/annotations.csv"], "deps": []}, {"id": "classify", "label": "CAD 構件分類", "gate": "每個構件有類別（牆體、門窗、柱梁、樓板、樓梯、其他）與專業（結構、建築、機電、裝修）；數量統計由腳本產生", "inputs": ["01_extract/drawings.csv", "01_extract/annotations.csv"], "outputs": ["02_classify/elements.csv", "02_classify/element_summary.csv"], "deps": ["extract"]}, {"id": "tasks", "label": "設計工作拆解", "gate": "每個工作項目都有負責人、完成期限、優先級、交付成果、驗收條件", "inputs": ["設計需求或任務書", "01_extract/drawings.csv"], "outputs": ["03_tasks/tasks.csv"], "deps": ["extract"]}, {"id": "review", "label": "審查意見與圖面註記彙整", "gate": "每則意見都有圖號／版次、位置、問題類型、處理人、複核人；阻擋級意見全部複核關閉", "inputs": ["審查意見原文", "01_extract/drawings.csv"], "outputs": ["04_review/comments.csv"], "deps": ["extract"]}, {"id": "compare", "label": "圖面版本差異比對", "gate": "比對前已確認單位、座標系統、基準點一致；每筆差異已人工複核並寫入變更摘要", "inputs": ["新舊兩版圖面（DXF 或圖面清單）", "02_classify/elements.csv"], "outputs": ["05_compare/changes.csv", "05_compare/change_summary.md"], "deps": ["classify"]}, {"id": "catalog", "label": "構件資料庫描述生成", "gate": "每張構件資料卡都有名稱、類型、尺寸、材質、功能、圖號來源；缺漏欄位標「待確認」，不自行推定", "inputs": ["02_classify/elements.csv"], "outputs": ["06_catalog/element_cards.csv"], "deps": ["classify"]}, {"id": "numbering", "label": "圖面編號規則檢核", "gate": "依編碼範本檢核後無重號、缺號、格式錯誤；例外項目經人工確認", "inputs": ["01_extract/drawings.csv", "07_numbering/numbering_rules.csv"], "outputs": ["07_numbering/numbering_report.csv"], "deps": ["extract"]}, {"id": "spec", "label": "設計說明文件編製", "gate": "圖號、版次、數量與核定圖面一致；缺少依據的內容標「待補」，不得臆測", "inputs": ["01_extract/drawings.csv", "02_classify/elements.csv", "06_catalog/element_cards.csv"], "outputs": ["08_spec/design_spec.md"], "deps": ["catalog", "numbering"]}, {"id": "search", "label": "設計資料檢索", "gate": "引用的資料都有版次、來源路徑與核定狀態；優先採用核定版", "inputs": ["09_search/sources.csv", "全部資料表"], "outputs": ["09_search/search_log.md"], "deps": ["extract"]}, {"id": "present", "label": "簡報與成果彙整", "gate": "簡報依「結論 → 佐證圖面 → 技術說明 → 進度與待決事項」排列；每頁標資料來源與責任人", "inputs": ["03_tasks/tasks.csv", "04_review/comments.csv", "05_compare/change_summary.md", "08_spec/design_spec.md"], "outputs": ["10_present/deck_outline.md"], "deps": ["tasks", "review", "compare", "spec"]}];
+const lab=Object.fromEntries(STAGES.map((x,i)=>[x.id,(i+1)+' '+x.label]));
+function showStage(i){const x=STAGES[i];document.querySelectorAll('#stagew button').forEach((b,j)=>b.classList.toggle('on',j===i));
+ $('#stagebox').innerHTML=`<dl><dt>技能</dt><dd><code>arch-${x.id}</code></dd><dt>上游</dt><dd>${x.deps.map(d=>lab[d]).join('、')||'—'}</dd><dt>輸入</dt><dd>${x.inputs.map(esc).join('、')}</dd><dt>產出</dt><dd>${x.outputs.map(o=>'<code>'+esc(o)+'</code>').join('、')}</dd><dt>閘門</dt><dd>${esc(x.gate)}</dd></dl>`}
+$('#stagew').innerHTML=STAGES.map((x,i)=>`<button type="button" data-i="${i}">${lab[x.id]}</button>`).join('');
+$('#stagew').onclick=e=>{const b=e.target.closest('button');if(b)showStage(+b.dataset.i)};showStage(0);
+function downstream(id){const out=new Set,todo=[id];while(todo.length){const c=todo.pop();for(const x of STAGES)if(x.deps.includes(c)&&!out.has(x.id)){out.add(x.id);todo.push(x.id)}}return STAGES.filter(x=>out.has(x.id)).map(x=>x.id)}
+$('#impact').innerHTML=STAGES.map(x=>`<button type="button" data-id="${x.id}">${lab[x.id]}</button>`).join('');
+$('#impact').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=downstream(b.dataset.id);
+ document.querySelectorAll('#impact button').forEach(x=>{x.classList.toggle('on',x===b);x.classList.toggle('hit',d.includes(x.dataset.id))});
+ $('#impactmsg').innerHTML=d.length?`修改「${lab[b.dataset.id]}」後，需要重做：<b class="k">${d.map(i=>lab[i]).join('、')}</b>（共 ${d.length} 個階段）。`:`修改「${lab[b.dataset.id]}」不影響其他階段。`};
+$('#printBtn').onclick=()=>print();
+// PWA：可安裝、離線閱讀
+let deferred;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('#installBtn').hidden=false});
+async function doInstall(){if(deferred){deferred.prompt();await deferred.userChoice;deferred=null;$('#installBtn').hidden=true}else{location.hash='#s12-6'}}
+$('#installBtn').onclick=doInstall;const hi=$('#homeInstall');if(hi)hi.onclick=doInstall;
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
