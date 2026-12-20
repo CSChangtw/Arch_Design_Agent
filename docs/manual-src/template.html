@@ -238,17 +238,18 @@ ol.refs{padding-left:1.6em;font-size:15px}
 ol.refs li{margin:6px 0;word-break:break-word}
 figure.narrow img{max-width:760px}
 @media print{#printBtn{display:none}}
+@media (max-width:420px){.hdr .series{font-size:12.5px;letter-spacing:0;gap:7px}}
 @media (max-width:400px){#printBtn{display:none}.hdr .series{min-width:0;overflow:hidden;text-overflow:ellipsis}}
 
 /* 封面 */
-.homegrid{display:grid;grid-template-columns:150px minmax(0,1fr);gap:26px;align-items:start}
-.biglogo{width:150px;height:150px;border-radius:24px}
+.homegrid{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+.biglogo{display:block;width:260px;height:260px;margin:4px auto 0;object-fit:contain}
 .entries{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:22px 0 8px}
 .entries a{display:block;padding:12px 14px;border:1px solid var(--line);border-radius:8px;background:var(--paper);text-decoration:none;color:var(--ink)}
 .entries a b{display:block;font-size:15px;margin-bottom:3px}
 .entries a span{font-size:13px;color:var(--muted)}
 @media (hover:hover){.entries a:hover{border-color:var(--term)}}
-@media (max-width:639px){.homegrid{grid-template-columns:1fr;gap:12px}.biglogo{width:84px;height:84px;border-radius:16px}.entries{grid-template-columns:1fr 1fr}}
+@media (max-width:639px){.homegrid{gap:10px}.biglogo{width:min(220px,62vw);height:auto;aspect-ratio:1}.entries{grid-template-columns:1fr 1fr}}
 /* 階段選擇與影響查詢 */
 .stagew,.impact{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
 .stagew button,.impact button{font:inherit;font-size:14px;padding:6px 12px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink2);cursor:pointer}
